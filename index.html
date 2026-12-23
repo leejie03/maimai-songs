@@ -62,7 +62,7 @@
   /* Fixed layout: column widths come from <colgroup> and never change with the content.
      Only the song column takes the remaining space. */
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .table-wrap { container-type: inline-size; --lv-w: 3.2rem; --cn-w: 2.6rem; --bm-w: 2.6rem; }
+  .table-wrap { container-type: inline-size; --lv-w: 3.8rem; --cn-w: 2.6rem; --bm-w: 2.6rem; }
   col.c-lv { width: var(--lv-w); } col.c-cn { width: var(--cn-w); } col.c-bm { width: var(--bm-w); }
   /* Category: at most 30% of the song column (= 0.3 / 1.3 of the space the two share), and at most 10.5rem.
      The shared space is the table width minus the 5 level columns, CN and the bookmark column. */
@@ -90,25 +90,28 @@
   td.cat { color: var(--muted); font-size: .85rem; white-space: normal; overflow-wrap: anywhere; }
   td.lv { text-align: center; }
 
-  .tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px; letter-spacing: .03em; vertical-align: .1em; }
+  .tag {
+    display: inline-block; font-size: .6rem; font-weight: 800; line-height: 1.35;
+    padding: 0 .3rem; border-radius: 4px; letter-spacing: .02em; vertical-align: .15em;
+  }
   .tag.DX { background: #ffd84d; color: #5a4300; }
   .tag.STD { background: #4fc3f7; color: #003a52; }
-  .title .tag { margin-left: .35rem; }
+  .title .tag { margin-left: .3rem; }
   .cn-yes { color: var(--basic); font-weight: 700; }
   .cn-no { color: var(--muted); opacity: .6; }
 
   /* Level pills, colored by difficulty */
   .pill {
-    display: inline-block; min-width: 2.3rem; padding: .05rem .25rem; border-radius: 6px;
-    font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+    display: inline-block; min-width: 2.8rem; padding: .15rem .4rem; border-radius: 8px;
+    font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
     color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
     background: color-mix(in srgb, var(--c) 18%, transparent);
   }
   .pill.empty { color: var(--muted); background: none; opacity: .5; font-weight: 400; }
   .pill.hit { color: #fff; background: var(--c); }
-  .pill.hit1 { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--r1); }
-  .pill.hit2 { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--r2); }
-  .pill.hit1.hit2 { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--r1), 0 0 0 4.5px var(--r2); }
+  .pill.hit1 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r1); }
+  .pill.hit2 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r2); }
+  .pill.hit1.hit2 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r1), 0 0 0 6px var(--r2); }
   .basic { --c: var(--basic); } .advanced { --c: var(--advanced); } .expert { --c: var(--expert); }
   .master { --c: var(--master); } .remaster { --c: var(--remaster); }
   th.lv { color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to)); }
@@ -189,7 +192,7 @@
       content: attr(data-label); display: block; font-size: .65rem; font-weight: 700;
       letter-spacing: .04em; color: var(--muted); margin-bottom: .15rem;
     }
-    .pill { width: 100%; min-width: 0; padding: .12rem 0; font-size: .95rem; }
+    .pill { width: 100%; min-width: 0; padding: .3rem 0; font-size: 1rem; }
   }
 </style>
 </head>
