@@ -264,6 +264,23 @@ function buildRange(el, n) {
 buildRange(document.getElementById("range1"), 1);
 buildRange(document.getElementById("range2"), 2);
 
+// Remember the level selections in localStorage.
+const RANGES_KEY = "maimai-songs:ranges";
+const rangeSelects = () => document.querySelectorAll(".range select");
+function saveRanges() {
+  const values = [...rangeSelects()].map(s => s.value);
+  try { localStorage.setItem(RANGES_KEY, JSON.stringify(values)); } catch { /* storage blocked */ }
+}
+function restoreRanges() {
+  let values;
+  try { values = JSON.parse(localStorage.getItem(RANGES_KEY)); } catch { return; }
+  if (!Array.isArray(values)) return;
+  rangeSelects().forEach((s, i) => {
+    if ([...s.options].some(o => o.value === values[i])) s.value = values[i];
+  });
+}
+restoreRanges();
+
 // A range left at the full span (1–15) is off.
 function readRange(id) {
   const get = f => Number(document.querySelector(`#${id} [data-f="${f}"]`).value);
@@ -400,7 +417,10 @@ new ResizeObserver(() => {
   document.documentElement.style.setProperty("--filters-h", filters.offsetHeight + "px");
 }).observe(filters);
 
-filters.addEventListener("input", render);
+filters.addEventListener("input", event => {
+  if (event.target.matches(".range select")) saveRanges();
+  render();
+});
 document.getElementById("reset").addEventListener("click", () => {
   filters.querySelectorAll("select").forEach(s => {
     s.selectedIndex = s.dataset.f === "max" ? LEVELS.length - 1 : 0;
@@ -408,6 +428,7 @@ document.getElementById("reset").addEventListener("click", () => {
   document.getElementById("search").value = "";
   document.getElementById("cnOnly").checked = false;
   document.getElementById("bmOnly").checked = false;
+  saveRanges();
   render();
 });
 
