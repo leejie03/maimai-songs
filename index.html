@@ -109,9 +109,19 @@
   }
   .pill.empty { color: var(--muted); background: none; opacity: .5; font-weight: 400; }
   .pill.hit { color: #fff; background: var(--c); }
-  .pill.hit1 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r1); }
-  .pill.hit2 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r2); }
-  .pill.hit1.hit2 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r1), 0 0 0 6px var(--r2); }
+  /* Range ring: a 2px ring 2px outside the pill. A pill in both ranges gets
+     range 1's colour on the left half and range 2's on the right half.
+     The mask cuts out the middle, so only the ring shows. */
+  .pill { position: relative; }
+  .pill.hit1 { --ring: var(--r1); }
+  .pill.hit2 { --ring: var(--r2); }
+  .pill.hit1.hit2 { --ring: linear-gradient(90deg, var(--r1) 50%, var(--r2) 50%); }
+  .pill.hit1::before, .pill.hit2::before {
+    content: ""; position: absolute; inset: -4px; padding: 2px; border-radius: 12px;
+    background: var(--ring); pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
   .basic { --c: var(--basic); } .advanced { --c: var(--advanced); } .expert { --c: var(--expert); }
   .master { --c: var(--master); } .remaster { --c: var(--remaster); }
   th.lv { color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to)); }
