@@ -95,6 +95,7 @@
       }
       /* ui-sdk's theme tokens, matched to this page */
       :root {
+        -webkit-tap-highlight-color: transparent; /* no grey flash on tap */
         --ui-background: var(--card);
         --ui-foreground: var(--text);
         --ui-border: var(--line);
@@ -252,8 +253,11 @@
         cursor: pointer;
         padding: 0 0.8rem;
       }
-      button:hover {
-        border-color: var(--muted);
+      /* Hover looks only where there is a real pointer: on touch screens they stick after a tap. */
+      @media (hover: hover) {
+        button:hover {
+          border-color: var(--muted);
+        }
       }
       .check {
         display: flex;
@@ -353,8 +357,10 @@
       tbody tr + tr td {
         border-top: 1px solid var(--line);
       }
-      tbody tr:hover {
-        background: color-mix(in srgb, var(--accent) 5%, transparent);
+      @media (hover: hover) {
+        tbody tr:hover {
+          background: color-mix(in srgb, var(--accent) 5%, transparent);
+        }
       }
       .title {
         font-weight: 600;
@@ -536,10 +542,12 @@
         cursor: pointer;
         opacity: 0.55;
       }
-      .star:hover {
-        opacity: 1;
-        background: color-mix(in srgb, var(--muted) 15%, transparent);
-        border: 0;
+      @media (hover: hover) {
+        .star:hover {
+          opacity: 1;
+          background: color-mix(in srgb, var(--muted) 15%, transparent);
+          border: 0;
+        }
       }
       .star.on {
         color: #f5b301;
@@ -573,8 +581,10 @@
         text-decoration: underline;
         cursor: pointer;
       }
-      .link-btn:hover {
-        border: 0;
+      @media (hover: hover) {
+        .link-btn:hover {
+          border: 0;
+        }
       }
       .check .star-icon {
         color: #f5b301;
@@ -796,6 +806,11 @@
 
     <script type="module">
       import { bindScrollPicker } from 'https://ui-sdk.dev/web@0.1.0-beta.26/core.js';
+      import { sheetPhysics } from 'https://ui-sdk.dev/web@0.1.0-beta.26/drawer.js';
+
+      // A snappier phone sheet. ui-popover has no physics option, but its sheet reads
+      // these shared defaults each time it opens (default response 0.34 s).
+      sheetPhysics.ios.response = 0.2;
 
       // Column order in the table: id, short label, level suffix in SEGA's file.
       const DIFFS = [
