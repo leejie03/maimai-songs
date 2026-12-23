@@ -118,6 +118,12 @@
   /* Bookmarks */
   .song-wrap { display: flex; align-items: center; gap: .35rem; }
   .song-text { flex: 1; min-width: 0; }
+  /* Cover image. The grey box shows while loading, or if the image is missing. */
+  .cover {
+    flex: none; width: 44px; height: 44px; border-radius: 6px; overflow: hidden;
+    background: var(--line); margin-right: .2rem;
+  }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .star {
     flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
     background: none; color: var(--muted); font-size: 1.15rem; line-height: 1; cursor: pointer; opacity: .55;
@@ -156,6 +162,9 @@
       padding: .65rem; margin-bottom: .5rem;
     }
     tbody tr + tr td { border-top: 0; }
+    .cover { width: 52px; height: 52px; }
+    .song-wrap { align-items: flex-start; }
+    .star { margin-top: 11px; }
     tbody tr.bm { background: color-mix(in srgb, #f5b301 7%, var(--card)); border-color: color-mix(in srgb, #f5b301 35%, var(--line)); }
     tr.bm td { background: none; }
     td, td:first-child, td:last-child { padding: 0; }
@@ -240,6 +249,9 @@ const CATEGORIES = {
   "オンゲキ＆CHUNITHM": ["ONGEKI & CHUNITHM", "Ongeki/Chuni"],
 };
 const UTAGE = "宴会場";
+// Cover images are loaded from SEGA's maimai DX NET site, not stored in this repo.
+// (maimai.sega.jp/storage/DX_jacket/ is missing about half of them.)
+const JACKET_URL = "https://maimaidx.jp/maimai-mobile/img/Music/";
 
 // "13" -> 13, "13+" -> 13.6. Blank or unknown -> null.
 function levelValue(level) {
@@ -299,6 +311,18 @@ function hits(row, range) {
 let ROWS = [];
 let DATA_DATE = null;
 
+// Load a cover only when its row is within 600px of the screen,
+// so the page does not download ~1,600 images at once.
+const coverObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const img = entry.target;
+    img.src = img.dataset.src;
+    img.removeAttribute("data-src");
+    coverObserver.unobserve(img);
+  }
+}, { rootMargin: "600px 0px" });
+
 // Bookmarks are saved per chart (title + artist + DX/STD) in localStorage.
 const BM_KEY = "maimai-songs:bookmarks";
 let bookmarks = new Set();
@@ -341,7 +365,10 @@ function render() {
     const star = `<button class="star${marked ? " on" : ""}" data-id="${esc(row.id)}" aria-pressed="${marked}" ` +
       `title="${marked ? "Remove bookmark" : "Bookmark"}">${marked ? "★" : "☆"}</button>`;
     html.push(`<tr class="${marked ? "bm" : ""}">
-      <td class="song"><div class="song-wrap">${star}<div class="song-text">` +
+      <td class="song"><div class="song-wrap">${star}<span class="cover">${row.image
+        // No src yet: coverObserver sets it when the row comes near the screen.
+        ? `<img decoding="async" width="52" height="52" alt="" data-src="${JACKET_URL}${encodeURIComponent(row.image)}">`
+        : ""}</span><div class="song-text">` +
       `<div class="meta"><span>${esc(row.categoryShort)}</span>${cnText}</div>` +
       `${row.kana ? `<div class="kana">${esc(row.kana)}</div>` : ""}` +
       `<div class="title">${esc(row.title)}${type}</div><div class="artist">${esc(row.artist)}</div></div></div></td>
@@ -350,6 +377,8 @@ function render() {
   document.getElementById("rows").innerHTML = html.length ? html.join("")
     : `<tr><td class="empty-state" colspan="8">${bmOnly && !bookmarks.size
         ? "No bookmarks yet. Tap ☆ next to a song to bookmark it." : "No charts match these filters."}</td></tr>`;
+  coverObserver.disconnect();
+  document.querySelectorAll(".cover img[data-src]").forEach(img => coverObserver.observe(img));
   document.getElementById("status").textContent =
     `${html.length} of ${ROWS.length} charts` +
     (DATA_DATE ? ` · data updated ${DATA_DATE.toLocaleDateString()}` : "");
@@ -393,6 +422,7 @@ async function load() {
       }
       ROWS.push({
         id: [song.title, song.artist, type].join("\t"),
+        image: song.image_url || "",
         title: song.title, artist: song.artist, type, levels, values, category, categoryShort,
         kana: showKana,
         cn: cn.has(key(song.title) + "\t" + cnType),
@@ -431,6 +461,12 @@ document.getElementById("reset").addEventListener("click", () => {
   saveRanges();
   render();
 });
+
+// A cover that fails to load is hidden, so only the grey box shows.
+// (Error events do not bubble, so listen in the capture phase.)
+document.getElementById("rows").addEventListener("error", event => {
+  if (event.target.matches(".cover img")) event.target.style.visibility = "hidden";
+}, true);
 
 // Star buttons: toggle a bookmark.
 document.getElementById("rows").addEventListener("click", event => {
