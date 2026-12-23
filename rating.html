@@ -112,7 +112,7 @@
         }
       }
 
-      /* Rating table: one row per rank, one column per difficulty */
+      /* Tables: rank values and the factor table */
       table {
         width: 100%;
         border-collapse: collapse;
@@ -125,10 +125,6 @@
         padding: 0.35rem 0.2rem;
         text-align: center;
       }
-      thead th {
-        vertical-align: top; /* labels and pills stay level; a 2-line ≈ range just runs longer */
-        font-weight: 400;
-      }
       tbody tr + tr td,
       tbody tr + tr th {
         border-top: 1px solid var(--line);
@@ -137,12 +133,6 @@
         width: 4.6rem;
         text-align: left;
         font-weight: 700;
-      }
-      th.rank small {
-        display: block;
-        color: var(--muted);
-        font-weight: 400;
-        font-size: 0.75rem;
       }
       .diff-label {
         display: block;
@@ -183,32 +173,85 @@
       #level {
         width: 6rem;
       }
-      /* Table / Graph switch */
       .card-head {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 0.6rem;
       }
-      .view-toggle {
-        display: inline-flex;
+      .close {
         flex: none;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        overflow: hidden;
-      }
-      .view-toggle button {
-        font: inherit;
-        font-size: 0.8rem;
-        padding: 0.25rem 0.6rem;
+        width: 30px;
+        height: 30px;
+        padding: 0;
         border: 0;
+        border-radius: 50%;
         background: none;
         color: var(--muted);
+        font-size: 1rem;
         cursor: pointer;
       }
-      .view-toggle button[aria-pressed='true'] {
-        background: var(--accent);
-        color: #fff;
+
+      /* Difficulty buttons: one chart at a time */
+      .diffs {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        gap: 0.4rem;
+        margin-top: 0.75rem;
+      }
+      .diff-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.15rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: center;
+        cursor: pointer;
+      }
+      .diff-btn .pill {
+        transition: background 0.15s;
+      }
+      @media (hover: hover) {
+        .close:hover {
+          color: var(--text);
+          background: color-mix(in srgb, var(--muted) 15%, transparent);
+        }
+        .diff-btn:hover .pill:not(.hit) {
+          background: color-mix(in srgb, var(--c) 32%, transparent);
+        }
+      }
+
+      /* Graph with the rank table: side by side on wide cards */
+      .panel.side {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 200px;
+        gap: 16px;
+        align-items: start;
+      }
+      table.ranks {
+        width: 100%;
+      }
+      table.ranks th.rank {
+        width: auto;
+      }
+      table.ranks td.from {
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      table.ranks td.rating {
+        text-align: right;
+        padding-right: 0.5rem;
+      }
+      table.ranks tr.cur > * {
+        background: color-mix(in srgb, var(--c) 16%, transparent);
+      }
+      table.ranks td.rating.est {
+        font-size: 0.85rem;
       }
 
       /* Graph view */
@@ -246,11 +289,34 @@
         stroke-width: 2;
         stroke-linejoin: round;
       }
+      /* For an exact chart the band has no height, so only the line shows. Without an exact
+         level the band shows and the line fades out. Colours fade when switching. */
       .graph .band {
         fill: color-mix(in srgb, var(--c) 30%, transparent);
         stroke: var(--c);
         stroke-width: 1;
         stroke-opacity: 0.7;
+      }
+      .graph .line,
+      .graph .band,
+      .graph .guide circle {
+        transition:
+          stroke 0.35s,
+          fill 0.35s,
+          opacity 0.35s;
+      }
+      .graph .line.off {
+        opacity: 0;
+      }
+      .graph .guide circle.off {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .graph .line,
+        .graph .band,
+        .graph .guide circle {
+          transition: none;
+        }
       }
       .graph .guide line {
         stroke: var(--text);
@@ -375,13 +441,12 @@
       </div>
       <div id="results"></div>
       <div id="chart"></div>
-      <section class="card custom">
+      <section class="card custom" id="custom">
         <div class="card-head">
           <label
             >Internal level
             <input id="level" type="number" inputmode="decimal" min="1" max="15" step="0.1" value="14.0"
           /></label>
-          <span id="customToggle"></span>
         </div>
         <div id="customTable"></div>
       </section>
@@ -613,28 +678,14 @@
           : `<p class="muted">No songs match.</p>`;
       }
 
-      // One column per difficulty the chart has; a cell per rank.
-      function ratingTable(columns) {
-        const head = columns
-          .map(
-            ({ cls, label, top, sub }) =>
-              `<th class="${cls}"><span class="diff-label">${label}</span>${top}<span class="const">${sub}</span></th>`,
-          )
-          .join('');
+      // The rating at each rank for one chart: a row per rank.
+      function ratingTable(c) {
         const body = RANKS.map(([name, achievement, factor]) => {
-          const cells = columns
-            .map(({ exact, range }) => {
-              if (exact) return `<td class="rating">${rating(exact, achievement, factor)}</td>`;
-              const [lo, hi] = range.map((l) => rating(l, achievement, factor));
-              return `<td class="rating est">${lo}<br>–${hi}</td>`;
-            })
-            .join('');
-          return `<tr><th class="rank" scope="row">${name}<small>${achievement.toFixed(1)}%</small></th>${cells}</tr>`;
+          const [lo, hi] = levelsOf(c).map((l) => rating(l, achievement, factor));
+          const cell = lo === hi ? `<td class="rating">${lo}</td>` : `<td class="rating est">${lo}–${hi}</td>`;
+          return `<tr data-rank="${name}"><th class="rank" scope="row">${name}</th><td class="from">${achievement.toFixed(1)}%</td>${cell}</tr>`;
         }).join('');
-        const thead = columns.some((c) => c.label)
-          ? `<thead><tr><th class="rank"></th>${head}</tr></thead>`
-          : '';
-        return `<table>${thead}<tbody>${body}</tbody></table>`;
+        return `<table class="ranks ${c.cls}"><tbody>${body}</tbody></table>`;
       }
 
       // ---- Graph view: rating against achievement --------------------------------------
@@ -648,7 +699,8 @@
       const rateAt = (level, a) => rating(level, Math.min(a, 100.5), rankAt(a)[2]);
       const levelsOf = (c) => (c.exact ? [c.exact, c.exact] : c.range);
 
-      function graphGeo(width, columns) {
+      // Layout only; the rating scale (y) comes with each chart's state.
+      function graphGeo(width) {
         // Narrow graphs: 0.5% is too thin for a rank name, so those names go on two staggered rows.
         const narrow = (width - 42) / 14 < 32;
         // r: room for half of the last x label ("101%", or "101" when narrow).
@@ -661,163 +713,250 @@
           const a = A_MIN + ((px - m.l) / plot) * (A_MAX - A_MIN);
           return Math.min(Math.max(Math.round(a * 100) / 100, A_MIN), A_MAX);
         };
-        let lo = Math.min(...columns.map((c) => rateAt(levelsOf(c)[0], 94)));
-        let hi = Math.max(...columns.map((c) => rateAt(levelsOf(c)[1], 100.5)));
+        return { w: width, h, m, narrow, x, aOf };
+      }
+
+      // Achievements along the curve: each zone from its start to just before the next rank.
+      const CURVE_A = [];
+      for (let i = 0; i < ZONES.length - 1; i++) CURVE_A.push(BOUNDS[i], BOUNDS[i + 1] - 1e-4);
+      CURVE_A.push(100.5, 101);
+
+      // What the graph shows for one chart: the low and high edge of the curve (the same
+      // when the internal level is exact) and the rating scale.
+      function graphState(c) {
+        const [l, h] = levelsOf(c);
+        let lo = rateAt(l, 94),
+          hi = rateAt(h, 100.5);
         const step = [2, 5, 10, 20, 25, 50, 100].find((s) => (hi - lo) / s <= 5) || 100;
-        lo = Math.floor(lo / step) * step;
-        hi = Math.ceil(hi / step) * step;
-        const y = (v) => m.t + ((hi - v) / (hi - lo)) * (h - m.t - m.b);
-        return { w: width, h, m, narrow, x, y, aOf, lo, hi, step };
+        return {
+          lo: CURVE_A.map((a) => rateAt(l, a)),
+          hi: CURVE_A.map((a) => rateAt(h, a)),
+          yLo: Math.floor(lo / step) * step,
+          yHi: Math.ceil(hi / step) * step,
+          step,
+        };
+      }
+      const mix = (a, b, k) => a + (b - a) * k;
+      const mixState = (s, t, k) => ({
+        lo: s.lo.map((v, i) => mix(v, t.lo[i], k)),
+        hi: s.hi.map((v, i) => mix(v, t.hi[i], k)),
+        yLo: mix(s.yLo, t.yLo, k),
+        yHi: mix(s.yHi, t.yHi, k),
+        step: t.step,
+      });
+      // The curve's value at achievement a (straight between its points, as drawn).
+      function curveAt(vals, a) {
+        let i = CURVE_A.findLastIndex((p) => p <= a);
+        if (i >= CURVE_A.length - 1) return vals.at(-1);
+        const k = (a - CURVE_A[i]) / (CURVE_A[i + 1] - CURVE_A[i]);
+        return mix(vals[i], vals[i + 1], k);
       }
 
-      // Points along the line: each zone from its start to just before the next rank.
-      function linePoints(level) {
-        const pts = [];
-        for (let i = 0; i < ZONES.length - 1; i++) {
-          pts.push([BOUNDS[i], rateAt(level, BOUNDS[i])], [BOUNDS[i + 1] - 1e-4, rateAt(level, BOUNDS[i + 1] - 1e-4)]);
-        }
-        pts.push([100.5, rateAt(level, 100.5)], [101, rateAt(level, 100.5)]);
-        return pts;
-      }
+      // An empty graph; mountGraph draws into it.
+      const graphHTML = (width) =>
+        `<div class="graph"><svg viewBox="0 0 ${width} ${graphGeo(width).h}" width="${width}" height="${graphGeo(width).h}" ` +
+        `role="img" aria-label="Rating against achievement"></svg><div class="readout"></div></div>`;
 
-      function ratingGraph(columns, width) {
-        const g = graphGeo(width, columns);
+      // Draws the graph and returns set(chart, animate). With animate, the curve, its colour
+      // and the rating scale glide from the last chart to the new one.
+      // Tap or drag on the graph to read the rating at any achievement; the rank's row in
+      // the table lights up too.
+      function mountGraph(root, c) {
+        const svg = root.querySelector('.graph svg');
+        if (!svg) return null;
+        const g = graphGeo(Number(svg.getAttribute('width')));
         const f = (n) => n.toFixed(1);
-        const path = (pts) => pts.map(([a, v], i) => `${i ? 'L' : 'M'}${f(g.x(a))},${f(g.y(v))}`).join('');
-        let svg = '';
+        let fixed = '';
         ZONES.forEach((name, i) => {
           const x0 = g.x(BOUNDS[i]),
             zw = g.x(BOUNDS[i + 1]) - x0;
-          if (i % 2) svg += `<rect class="zone-alt" x="${f(x0)}" y="${g.m.t}" width="${f(zw)}" height="${g.h - g.m.t - g.m.b}"/>`;
+          if (i % 2) fixed += `<rect class="zone-alt" x="${f(x0)}" y="${g.m.t}" width="${f(zw)}" height="${g.h - g.m.t - g.m.b}"/>`;
           // SS+, SSS and SSS+ are only 0.5% wide: on narrow graphs their names alternate
           // between two rows so they don't run into each other.
           const thin = g.narrow && zw < name.length * 7 + 4;
           const ty = thin && i % 2 === 0 ? g.m.t - 19 : g.m.t - 7;
-          svg += `<text class="zone" x="${f(x0 + zw / 2)}" y="${ty}" text-anchor="middle">${name}</text>`;
+          fixed += `<text class="zone" x="${f(x0 + zw / 2)}" y="${ty}" text-anchor="middle">${name}</text>`;
         });
-        for (let v = g.lo; v <= g.hi; v += g.step) {
-          svg += `<line class="grid" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${f(g.y(v))}" y2="${f(g.y(v))}"/>`;
-          svg += `<text x="${g.m.l - 5}" y="${f(g.y(v) + 3.5)}" text-anchor="end">${v}</text>`;
-        }
         for (let a = A_MIN; a <= A_MAX; a++) {
-          svg += `<text x="${f(g.x(a))}" y="${g.h - 6}" text-anchor="middle">${a}${g.narrow ? '' : '%'}</text>`;
+          fixed += `<text x="${f(g.x(a))}" y="${g.h - 6}" text-anchor="middle">${a}${g.narrow ? '' : '%'}</text>`;
         }
-        for (const c of columns) {
-          const [l, h] = levelsOf(c);
-          if (l === h) svg += `<path class="line ${c.cls}" d="${path(linePoints(l))}"/>`;
-          else {
-            const band = path(linePoints(l)) + path(linePoints(h).reverse()).replace('M', 'L') + 'Z';
-            svg += `<path class="band ${c.cls}" d="${band}"/>`;
+        svg.innerHTML =
+          fixed +
+          `<g class="yaxis"></g><path class="band"/><path class="line"/>` +
+          `<g class="guide off"><line y1="${g.m.t}" y2="${g.h - g.m.b}"/><circle r="3.5"/><circle r="3.5"/></g>`;
+        const [yaxis, band, line, guide] = ['.yaxis', '.band', '.line', '.guide'].map((q) => svg.querySelector(q));
+        const dots = guide.querySelectorAll('circle');
+        const out = root.querySelector('.readout');
+        let chart = c,
+          shown = null, // the state on screen (part way through a glide)
+          lastA = null, // the achievement last tapped
+          frame = 0;
+
+        function draw(s) {
+          const y = (v) => g.m.t + ((s.yHi - v) / (s.yHi - s.yLo)) * (g.h - g.m.t - g.m.b);
+          let axis = '';
+          for (let v = Math.ceil(s.yLo / s.step - 1e-6) * s.step; v <= s.yHi + 1e-6; v += s.step) {
+            axis += `<line class="grid" x1="${g.m.l}" x2="${g.w - g.m.r}" y1="${f(y(v))}" y2="${f(y(v))}"/>`;
+            axis += `<text x="${g.m.l - 5}" y="${f(y(v) + 3.5)}" text-anchor="end">${v}</text>`;
+          }
+          yaxis.innerHTML = axis;
+          const path = (pts) => pts.map(([a, v], i) => `${i ? 'L' : 'M'}${f(g.x(a))},${f(y(v))}`).join('');
+          const lo = CURVE_A.map((a, i) => [a, s.lo[i]]),
+            hi = CURVE_A.map((a, i) => [a, s.hi[i]]);
+          band.setAttribute('d', path(lo) + path(hi.reverse()).replace('M', 'L') + 'Z');
+          line.setAttribute('d', path(lo));
+          if (lastA !== null) {
+            const x = g.x(lastA);
+            guide.querySelector('line').setAttribute('x1', x);
+            guide.querySelector('line').setAttribute('x2', x);
+            dots[0].setAttribute('cx', x);
+            dots[1].setAttribute('cx', x);
+            dots[0].setAttribute('cy', y(curveAt(s.lo, lastA)));
+            dots[1].setAttribute('cy', y(curveAt(s.hi, lastA)));
           }
         }
-        svg += `<g class="guide off"><line y1="${g.m.t}" y2="${g.h - g.m.b}"/>${columns
-          .map((c) => `<circle class="${c.cls}" r="3.5"/>`.repeat(c.exact ? 1 : 2)) // a band has two edges
-          .join('')}</g>`;
-        return (
-          `<div class="graph"><svg viewBox="0 0 ${g.w} ${g.h}" width="${g.w}" height="${g.h}" role="img" ` +
-          `aria-label="Rating against achievement">${svg}</svg><div class="readout"></div></div>`
-        );
-      }
 
-      // Tap or drag on the graph to read the rating at any achievement.
-      function bindGraph(root, columns) {
-        const graph = root.querySelector('.graph');
-        if (!graph) return;
-        const svg = graph.querySelector('svg');
-        const g = graphGeo(Number(svg.getAttribute('width')), columns);
-        const out = graph.querySelector('.readout');
-        const legend = columns.some((c) => c.label)
-          ? columns.map((c) => `<span class="v ${c.cls}">${c.label}</span>`).join('') + ' '
-          : '';
-        out.innerHTML = `${legend}<span class="muted">Tap or drag on the graph to read any score.</span>`;
-        const guide = svg.querySelector('.guide');
+        function readout() {
+          const rows = root.querySelectorAll('.ranks tr');
+          if (lastA === null) {
+            out.innerHTML = `<span class="muted">Tap or drag on the graph to read any score.</span>`;
+            return;
+          }
+          const [lo, hi] = levelsOf(chart).map((l) => rateAt(l, lastA));
+          const rank = rankAt(lastA)[0];
+          rows.forEach((tr) => tr.classList.toggle('cur', tr.dataset.rank === rank));
+          out.innerHTML =
+            `<strong>${lastA.toFixed(2)}%</strong> <span class="muted">${rank}</span> ` +
+            `<span class="v ${chart.cls}">${lo === hi ? lo : `${lo}–${hi}`}</span>`;
+        }
+
+        function set(c, animate) {
+          chart = c;
+          const exact = !!c.exact;
+          band.setAttribute('class', `band ${c.cls}`);
+          line.setAttribute('class', `line ${c.cls}${exact ? '' : ' off'}`);
+          dots.forEach((dot, k) => dot.setAttribute('class', `${c.cls}${k && exact ? ' off' : ''}`));
+          const target = graphState(c);
+          cancelAnimationFrame(frame);
+          readout();
+          if (!animate || !shown || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            draw((shown = target));
+            return;
+          }
+          const from = shown,
+            t0 = performance.now();
+          const step = (now) => {
+            const k = Math.min(1, (now - t0) / 350);
+            draw((shown = mixState(from, target, 1 - (1 - k) ** 3))); // ease out
+            if (k < 1) frame = requestAnimationFrame(step);
+          };
+          frame = requestAnimationFrame(step);
+        }
+
         const show = (event) => {
           const box = svg.getBoundingClientRect();
-          const a = g.aOf((event.clientX - box.left) * (g.w / box.width));
-          const x = g.x(a);
+          lastA = g.aOf((event.clientX - box.left) * (g.w / box.width));
           guide.classList.remove('off');
-          guide.querySelector('line').setAttribute('x1', x);
-          guide.querySelector('line').setAttribute('x2', x);
-          const dots = guide.querySelectorAll('circle');
-          let k = 0;
-          const values = columns.map((c) => {
-            const [lo, hi] = levelsOf(c).map((l) => rateAt(l, a));
-            for (const v of c.exact ? [lo] : [lo, hi]) {
-              dots[k].setAttribute('cx', x);
-              dots[k++].setAttribute('cy', g.y(v));
-            }
-            const text = lo === hi ? lo : `${lo}–${hi}`;
-            return `<span class="v ${c.cls}">${c.label ? c.label + ' ' : ''}${text}</span>`;
-          });
-          out.innerHTML = `<strong>${a.toFixed(2)}%</strong> <span class="muted">${rankAt(a)[0]}</span> ${values.join('')}`;
+          draw(shown);
+          readout();
         };
         svg.addEventListener('pointerdown', show);
         svg.addEventListener('pointermove', (event) => {
           if (event.pointerType === 'mouse' || event.buttons) show(event);
         });
+        set(c, false);
+        return { set };
       }
 
-      // Table or graph, for both cards. Saved in the browser.
-      const VIEW_KEY = 'maimai-songs:ratingView';
-      let view = localStorage.getItem(VIEW_KEY) === 'graph' ? 'graph' : 'table';
-      const viewToggle = () =>
-        `<div class="view-toggle" role="group" aria-label="View">${['table', 'graph']
-          .map((v) => `<button data-view="${v}" aria-pressed="${view === v}">${v === 'table' ? 'Table' : 'Graph'}</button>`)
-          .join('')}</div>`;
-      const ratingView = (columns, box) =>
-        view === 'graph' ? ratingGraph(columns, Math.max(260, Math.round(box.clientWidth))) : ratingTable(columns);
+      // Graph and rank table for one chart. Side by side when the card is wide enough.
+      const TABLE_W = 200;
+      function ratingPanel(c, width) {
+        const side = width >= 600;
+        const graphW = Math.max(260, Math.round(side ? width - TABLE_W - 16 : width));
+        return `<div class="panel${side ? ' side' : ''}">${graphHTML(graphW)}<div class="ranks-box">${ratingTable(c)}</div></div>`;
+      }
 
+      // The selected difficulty. Kept when moving to another song that has it.
+      let diff = 'master';
+      function diffButtons() {
+        const buttons = DIFFS.filter(([d]) => selected.charts[d]).map(([d, label]) => {
+          const { shown, exact, range } = selected.charts[d];
+          const sub = exact ? exact.toFixed(1) : `≈${range[0].toFixed(1)}<br>–${range[1].toFixed(1)}`;
+          const on = d === diff;
+          return (
+            `<button class="diff-btn ${d}" role="radio" aria-checked="${on}" data-diff="${d}">` +
+            `<span class="diff-label">${label}</span><span class="pill ${d}${on ? ' hit' : ''}">${esc(shown)}</span>` +
+            `<span class="const">${sub}</span></button>`
+          );
+        });
+        return `<div class="diffs" role="radiogroup" aria-label="Difficulty">${buttons.join('')}</div>`;
+      }
+
+      const NOTE_ESTIMATED =
+        '≈ No exact internal level for this chart (not on CN yet, or rated differently there). The band is the range its shown level allows.';
+      const chartOf = (d) => ({ cls: d, label: DIFFS.find(([x]) => x === d)[1], ...selected.charts[d] });
+
+      // Full redraw: a new song, or a new width.
+      let chartGraph = null;
       function renderChart() {
         const box = document.getElementById('chart');
+        chartGraph = null;
         if (!selected) return (box.innerHTML = '');
-        const columns = DIFFS.filter(([d]) => selected.charts[d]).map(([d, label]) => {
-          const { shown, exact, range } = selected.charts[d];
-          return {
-            cls: d,
-            label,
-            top: `<span class="pill ${d}">${esc(shown)}</span>`,
-            sub: exact ? exact.toFixed(1) : `≈${range[0].toFixed(1)}<br>–${range[1].toFixed(1)}`,
-            exact,
-            range,
-          };
-        });
-        const estimated = columns.some((c) => !c.exact);
+        if (!selected.charts[diff]) diff = 'master';
+        const c = chartOf(diff);
         // The card's inner width: #chart minus the card's padding and border.
-        const inner = { clientWidth: box.clientWidth - 26 };
         box.innerHTML =
-          `<section class="card"><div class="card-head">${songHead(selected)}${viewToggle()}</div>` +
-          ratingView(columns, inner) +
-          (estimated
-            ? `<p class="note">≈ No exact internal level for some charts (not on CN yet, or rated differently there). ${
-                view === 'graph' ? 'They show as a band' : 'Their ratings are the range'
-              } the shown level allows.</p>`
-            : '') +
-          `</section>`;
-        bindGraph(box, columns);
+          `<section class="card"><div class="card-head">${songHead(selected)}` +
+          `<button class="close" title="Close" aria-label="Close this song">✕</button></div>` +
+          diffButtons() +
+          ratingPanel(c, box.clientWidth - 26) +
+          `<p class="note"${c.exact ? ' hidden' : ''}>${NOTE_ESTIMATED}</p></section>`;
+        chartGraph = mountGraph(box, c);
       }
 
-      function renderCustom() {
+      // Another difficulty of the same song: update in place, and let the graph glide.
+      function selectDiff(d) {
+        diff = d;
+        const box = document.getElementById('chart');
+        const c = chartOf(d);
+        box.querySelectorAll('.diff-btn').forEach((b) => {
+          const on = b.dataset.diff === d;
+          b.setAttribute('aria-checked', on);
+          b.querySelector('.pill').classList.toggle('hit', on);
+        });
+        box.querySelector('.ranks-box').innerHTML = ratingTable(c);
+        box.querySelector('.note').hidden = !!c.exact;
+        chartGraph.set(c, true);
+      }
+
+      // Any internal level: only when no song is selected. Typing a new level glides too.
+      let customGraph = null;
+      function renderCustom(animate = false) {
+        const section = document.getElementById('custom');
+        section.hidden = !!selected;
+        if (selected) return;
         const level = Number(document.getElementById('level').value);
         const ok = level >= 1 && level <= 15;
         const box = document.getElementById('customTable');
-        const columns = [{ cls: 'any', label: '', top: '', sub: '', exact: Math.round(level * 10) / 10 }];
-        document.getElementById('customToggle').innerHTML = viewToggle();
-        box.innerHTML = ok ? ratingView(columns, box) : `<p class="note">Enter a level from 1.0 to 15.0.</p>`;
-        if (ok) bindGraph(box, columns);
+        const c = { cls: 'any', label: '', exact: Math.round(level * 10) / 10 };
+        if (ok && animate && customGraph) {
+          box.querySelector('.ranks-box').innerHTML = ratingTable(c);
+          customGraph.set(c, true);
+          return;
+        }
+        box.innerHTML = ok ? ratingPanel(c, box.clientWidth) : `<p class="note">Enter a level from 1.0 to 15.0.</p>`;
+        customGraph = ok ? mountGraph(box, c) : null;
       }
 
-      document.addEventListener('click', (event) => {
-        const button = event.target.closest('.view-toggle button');
-        if (!button || button.dataset.view === view) return;
-        view = button.dataset.view;
-        localStorage.setItem(VIEW_KEY, view);
-        renderChart();
-        renderCustom();
+      document.getElementById('chart').addEventListener('click', (event) => {
+        const button = event.target.closest('.diff-btn');
+        if (button && button.dataset.diff !== diff) selectDiff(button.dataset.diff);
+        if (event.target.closest('.close')) location.hash = '';
       });
       // The graph is drawn to the card's width: redraw when that changes.
       let lastWidth = innerWidth;
       window.addEventListener('resize', () => {
-        if (view !== 'graph' || innerWidth === lastWidth) return;
+        if (innerWidth === lastWidth) return;
         lastWidth = innerWidth;
         renderChart();
         renderCustom();
@@ -831,6 +970,7 @@
           renderResults();
         }
         renderChart();
+        renderCustom();
       }
 
       document.getElementById('search').addEventListener('input', renderResults);
@@ -865,7 +1005,7 @@
       );
       texObserver.observe(explain);
 
-      document.getElementById('level').addEventListener('input', renderCustom);
+      document.getElementById('level').addEventListener('input', () => renderCustom(true));
       renderCustom();
       load();
     </script>
