@@ -136,9 +136,14 @@
         padding: 0.8rem;
         width: 15rem;
       }
+      /* As a sheet: edge to edge. web.css caps popovers at 20rem, which left the
+         sheet narrow in the bottom-left corner. */
       .range-panel[data-presentation='sheet'] {
-        width: auto;
-        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        inset-inline: 0;
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+        padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
       }
       .range-panel ui-popover-title {
         display: block;
