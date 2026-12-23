@@ -14,28 +14,13 @@
         margin: 0 auto;
         padding: 0 1rem 1rem;
       }
-      /* Title, status, rating link. Grid baseline alignment keeps the link on the title's
-         baseline in any font. Narrow screens: title and link on top, status full width below. */
-      header {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        align-items: baseline;
-        gap: 0.25rem 1rem;
-      }
+      /* Status and bookmarks: under the pinned title row, scrolls away */
       .head-info {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
         gap: 0.25rem 1rem;
-      }
-      @media (max-width: 700px) {
-        header {
-          grid-template-columns: 1fr auto;
-        }
-        .head-info {
-          grid-column: 1 / -1;
-          grid-row: 2;
-        }
+        padding-bottom: 0.5rem;
       }
       #status {
         color: var(--muted);
@@ -45,7 +30,7 @@
       /* Filter bar: stays at the top while scrolling */
       .filters {
         position: sticky;
-        top: 0;
+        top: var(--head-h, 0); /* below the pinned title row */
         z-index: 2;
         display: flex;
         flex-wrap: wrap;
@@ -317,7 +302,7 @@
       }
       thead th {
         position: sticky;
-        top: var(--filters-h, 0);
+        top: calc(var(--head-h, 0px) + var(--filters-h, 0px));
         z-index: 1;
         background: var(--card);
         font-size: 0.75rem;
@@ -589,8 +574,9 @@
           top: 0.45rem;
           right: 0.4rem;
         }
-        .meta {
-          margin-right: 1.9rem !important;
+        /* Keep all the text (not only the first lines) clear of the star and rating icon */
+        .song-text {
+          padding-right: 1.9rem;
         }
         tbody tr.bm {
           background: color-mix(in srgb, #f5b301 7%, var(--card));
@@ -667,16 +653,16 @@
     <div class="wrap">
       <header>
         <h1>maimai <span>DX</span> songs</h1>
-        <div class="head-info">
-          <div id="status">Loading…</div>
-          <div class="bm-info" id="bmInfo" hidden>
-            <span class="star-icon" style="color: #f5b301">★</span>
-            <span id="bmCount">0</span> bookmarked ·
-            <button class="link-btn" id="bmClear">Clear all</button>
-          </div>
-        </div>
         <a class="nav" href="rating.html">DX rating →</a>
       </header>
+      <div class="head-info">
+        <div id="status">Loading…</div>
+        <div class="bm-info" id="bmInfo" hidden>
+          <span class="star-icon" style="color: #f5b301">★</span>
+          <span id="bmCount">0</span> bookmarked ·
+          <button class="link-btn" id="bmClear">Clear all</button>
+        </div>
+      </div>
 
       <div class="filters" id="filters">
         <div class="ranges">
@@ -744,7 +730,10 @@
         kanaToRomaji,
         looseRomaji,
         romajiQuery,
+        trackHeaderHeight,
       } from './shared.js';
+
+      trackHeaderHeight();
 
       // A snappier phone sheet. ui-popover has no physics option, but its sheet reads
       // these shared defaults each time it opens (default response 0.34 s).

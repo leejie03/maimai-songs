@@ -176,3 +176,11 @@ export const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s
 export function romajiQuery(query) {
   return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : '';
 }
+
+// Pinned title row: keep --head-h set to its height, so the filter bar can pin below it.
+export function trackHeaderHeight() {
+  const header = document.querySelector('header');
+  new ResizeObserver(() =>
+    document.documentElement.style.setProperty('--head-h', header.offsetHeight + 'px'),
+  ).observe(header);
+}

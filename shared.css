@@ -105,9 +105,21 @@ body {
   --c: var(--remaster);
 }
 
-/* Page title and the link between the two pages */
+/* Page title and the link between the two pages: pinned to the top while scrolling.
+   shared.js keeps --head-h set to its height, so the bars below can pin under it. */
 header {
-  padding: 1rem 0 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -1rem;
+  padding: 1rem 1rem 0.5rem;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 h1 {
   font-size: 1.5rem;
@@ -123,7 +135,8 @@ h1 span {
 }
 @media (max-width: 860px) {
   header {
-    padding: 0.75rem 0 0.4rem;
+    margin: 0 -0.75rem;
+    padding: 0.75rem 0.75rem 0.4rem;
   }
   h1 {
     font-size: 1.2rem;

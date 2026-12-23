@@ -15,15 +15,6 @@
         margin: 0 auto;
         padding: 0 1rem 2rem;
       }
-      header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0.25rem 1rem;
-      }
-      .nav {
-        margin-left: auto;
-      }
       .muted {
         color: var(--muted);
       }
@@ -35,7 +26,7 @@
       /* Search: stays at the top while scrolling */
       .filters {
         position: sticky;
-        top: 0;
+        top: var(--head-h, 0); /* below the pinned title row */
         z-index: 2;
         margin: 0 -1rem 0.75rem;
         padding: 0.6rem 1rem;
@@ -292,6 +283,59 @@
         color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
       }
 
+      /* How rating is calculated */
+      .explain {
+        font-size: 0.92rem;
+      }
+      .explain h2 {
+        font-size: 1.1rem;
+        margin: 0 0 0.5rem;
+      }
+      .explain p,
+      .explain ul {
+        margin: 0.5rem 0;
+      }
+      .explain ul {
+        padding-left: 1.2rem;
+      }
+      .explain li + li {
+        margin-top: 0.3rem;
+      }
+      .explain .math {
+        overflow-x: auto;
+        overflow-y: hidden;
+        margin: 0.6rem 0;
+        color: var(--text);
+      }
+      .explain .math:not(:has(.katex)) {
+        white-space: pre-wrap; /* readable TeX until KaTeX has loaded */
+        font-family: ui-monospace, monospace;
+        font-size: 0.8rem;
+      }
+      .explain .katex-display {
+        margin: 0;
+      }
+      .explain .katex {
+        font-size: 1.1em;
+      }
+      table.factors {
+        width: auto;
+        min-width: 14rem;
+        margin: 0.5rem 0 0.5rem 1.2rem;
+        font-size: 0.85rem;
+      }
+      table.factors th,
+      table.factors td {
+        padding: 0.25rem 0.1rem;
+      }
+      table.factors thead th {
+        font-weight: 700;
+      }
+      table.factors th:first-child {
+        text-align: left;
+        font-weight: 700;
+      }
+
       /* Same edges as the song list on narrow screens */
       @media (max-width: 860px) {
         .wrap {
@@ -349,6 +393,95 @@
         </div>
         <div id="customTable"></div>
       </section>
+
+      <!-- TeX in [data-tex] is drawn with KaTeX when the section scrolls near (plain text until then). -->
+      <section class="card explain" id="explain">
+        <h2>How rating is calculated</h2>
+        <p>Each chart gives a rating from its internal level, your achievement and your rank:</p>
+        <div class="math" data-tex>
+          r = \left\lfloor L \times f \times \frac{\min(A,\ 100.5)}{100} \right\rfloor
+        </div>
+        <ul>
+          <li>
+            <span data-tex>L</span> is the internal level, such as 14.7. A shown level of 14 means
+            14.0–14.5, and 14+ means 14.6–14.9. Below 7 there is no +, so 6 means 6.0–6.9.
+          </li>
+          <li>
+            <span data-tex>A</span> is your achievement in %. It counts up to 100.5%: a higher score
+            gives no more rating.
+          </li>
+          <li>
+            <span data-tex>f</span> is the factor for your rank. It is the factor of the highest rank
+            your achievement reaches:
+          </li>
+        </ul>
+        <table class="factors">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>From</th>
+              <th><span data-tex>f</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>AAA</th>
+              <td>94.0%</td>
+              <td>16.8</td>
+            </tr>
+            <tr>
+              <th>S</th>
+              <td>97.0%</td>
+              <td>20.0</td>
+            </tr>
+            <tr>
+              <th>S+</th>
+              <td>98.0%</td>
+              <td>20.3</td>
+            </tr>
+            <tr>
+              <th>SS</th>
+              <td>99.0%</td>
+              <td>20.8</td>
+            </tr>
+            <tr>
+              <th>SS+</th>
+              <td>99.5%</td>
+              <td>21.1</td>
+            </tr>
+            <tr>
+              <th>SSS</th>
+              <td>100.0%</td>
+              <td>21.6</td>
+            </tr>
+            <tr>
+              <th>SSS+</th>
+              <td>100.5%</td>
+              <td>22.4</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>The result is rounded down. For example, a 14.7 chart at 100.5% (SSS+):</p>
+        <div class="math" data-tex>
+          \left\lfloor 14.7 \times 22.4 \times 1.005 \right\rfloor = \lfloor 330.93 \rfloor = 330
+        </div>
+        <p>The same chart at 99.73% (SS+):</p>
+        <div class="math" data-tex>
+          \left\lfloor 14.7 \times 21.1 \times 0.9973 \right\rfloor = \lfloor 309.33 \rfloor = 309
+        </div>
+        <p>
+          Your DX rating is the sum of your 50 best chart ratings: the best 35 from older versions and
+          the best 15 from the current version.
+        </p>
+        <div class="math" data-tex>
+          \text{DX rating} = \sum_{\text{best 35 old}} r \; + \sum_{\text{best 15 new}} r
+        </div>
+        <p class="note">
+          Internal levels on this page come from the diving-fish (CN) song list. They are only used
+          where the CN shown level is the same as JP's. Other charts show the range their shown level
+          allows.
+        </p>
+      </section>
     </div>
 
     <script type="module">
@@ -363,7 +496,10 @@
         kanaToRomaji,
         looseRomaji,
         romajiQuery,
+        trackHeaderHeight,
       } from './shared.js';
+
+      trackHeaderHeight();
 
       // Rank: name, lowest achievement (%), rating factor. Highest first.
       const RANKS = [
@@ -709,6 +845,29 @@
         window.scrollTo({ top: 0 });
       });
       window.addEventListener('hashchange', showFromHash);
+      // KaTeX for the "How rating is calculated" section, loaded only when it comes near.
+      const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/';
+      const explain = document.getElementById('explain');
+      const texObserver = new IntersectionObserver(
+        async ([entry]) => {
+          if (!entry.isIntersecting) return;
+          texObserver.disconnect();
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = KATEX + 'katex.min.css';
+          document.head.append(css);
+          const { default: katex } = await import(KATEX + 'katex.min.mjs');
+          for (const el of explain.querySelectorAll('[data-tex]')) {
+            katex.render(el.textContent.trim(), el, {
+              displayMode: el.classList.contains('math'),
+              throwOnError: false,
+            });
+          }
+        },
+        { rootMargin: '400px' },
+      );
+      texObserver.observe(explain);
+
       document.getElementById('level').addEventListener('input', renderCustom);
       renderCustom();
       load();
