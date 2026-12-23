@@ -62,11 +62,13 @@
   /* Fixed layout: column widths come from <colgroup> and never change with the content.
      Only the song column takes the remaining space. */
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .table-wrap { container-type: inline-size; --lv-w: 3.8rem; --cn-w: 2.8rem; }
-  col.c-lv { width: var(--lv-w); } col.c-cn { width: var(--cn-w); }
+  .table-wrap { container-type: inline-size; --lv-w: 3.2rem; --cn-w: 2.6rem; --bm-w: 2.6rem; }
+  col.c-lv { width: var(--lv-w); } col.c-cn { width: var(--cn-w); } col.c-bm { width: var(--bm-w); }
   /* Category: at most 30% of the song column (= 0.3 / 1.3 of the space the two share), and at most 10.5rem.
-     The shared space is the table width minus 5 level columns and the CN column. */
-  col.c-cat { width: min(10.5rem, (100cqw - 5 * var(--lv-w) - var(--cn-w)) * .3 / 1.3); }
+     The shared space is the table width minus the 5 level columns, CN and the bookmark column. */
+  col.c-cat { width: min(10.5rem, (100cqw - 5 * var(--lv-w) - var(--cn-w) - var(--bm-w)) * .3 / 1.3); }
+  td.bmc { text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   th, td { padding: .45rem .45rem; text-align: left; vertical-align: middle; }
   th:first-child, td:first-child { padding-left: .7rem; }
   th:last-child, td:last-child { padding-right: .5rem; }
@@ -97,16 +99,16 @@
 
   /* Level pills, colored by difficulty */
   .pill {
-    display: inline-block; min-width: 2.8rem; padding: .15rem .4rem; border-radius: 8px;
-    font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+    display: inline-block; min-width: 2.3rem; padding: .05rem .25rem; border-radius: 6px;
+    font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
     color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
     background: color-mix(in srgb, var(--c) 18%, transparent);
   }
   .pill.empty { color: var(--muted); background: none; opacity: .5; font-weight: 400; }
   .pill.hit { color: #fff; background: var(--c); }
-  .pill.hit1 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r1); }
-  .pill.hit2 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r2); }
-  .pill.hit1.hit2 { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--r1), 0 0 0 6px var(--r2); }
+  .pill.hit1 { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--r1); }
+  .pill.hit2 { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--r2); }
+  .pill.hit1.hit2 { box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--r1), 0 0 0 4.5px var(--r2); }
   .basic { --c: var(--basic); } .advanced { --c: var(--advanced); } .expert { --c: var(--expert); }
   .master { --c: var(--master); } .remaster { --c: var(--remaster); }
   th.lv { color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to)); }
@@ -129,6 +131,8 @@
   }
   .star:hover { opacity: 1; background: color-mix(in srgb, var(--muted) 15%, transparent); border: 0; }
   .star.on { color: #f5b301; opacity: 1; }
+  .star.pop { animation: pop .25s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.35); } }
   tr.bm td { background: color-mix(in srgb, #f5b301 6%, transparent); }
   .bm-info { color: var(--muted); font-size: .9rem; }
   .bm-info[hidden] { display: none; }
@@ -162,7 +166,10 @@
     tbody tr + tr td { border-top: 0; }
     .cover { width: 52px; height: 52px; }
     .song-wrap { align-items: flex-start; }
-    .star { margin-top: 11px; }
+    /* Star in the card's top-right corner; the category/CN block sits to its left */
+    tbody tr { position: relative; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    td.bmc { position: absolute; top: .45rem; right: .4rem; }
+    .meta { margin-right: 1.9rem !important; }
     tbody tr.bm { background: color-mix(in srgb, #f5b301 7%, var(--card)); border-color: color-mix(in srgb, #f5b301 35%, var(--line)); }
     tr.bm td { background: none; }
     td, td:first-child, td:last-child { padding: 0; }
@@ -182,7 +189,7 @@
       content: attr(data-label); display: block; font-size: .65rem; font-weight: 700;
       letter-spacing: .04em; color: var(--muted); margin-bottom: .15rem;
     }
-    .pill { width: 100%; min-width: 0; padding: .3rem 0; font-size: 1rem; }
+    .pill { width: 100%; min-width: 0; padding: .12rem 0; font-size: .95rem; }
   }
 </style>
 </head>
@@ -214,12 +221,12 @@
     <table>
       <colgroup>
         <col><col class="c-cat">
-        <col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-cn">
+        <col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-cn"><col class="c-bm">
       </colgroup>
       <thead><tr>
         <th>Song</th><th>Category</th>
         <th class="lv basic">Bas</th><th class="lv advanced">Adv</th><th class="lv expert">Exp</th>
-        <th class="lv master">Mas</th><th class="lv remaster">Re:M</th><th class="cn">CN</th>
+        <th class="lv master">Mas</th><th class="lv remaster">Re:M</th><th class="cn">CN</th><th class="bmc"><span class="sr-only">Bookmark</span></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -362,17 +369,17 @@ function render() {
     const star = `<button class="star${marked ? " on" : ""}" data-id="${esc(row.id)}" aria-pressed="${marked}" ` +
       `title="${marked ? "Remove bookmark" : "Bookmark"}">${marked ? "★" : "☆"}</button>`;
     html.push(`<tr class="${marked ? "bm" : ""}">
-      <td class="song"><div class="song-wrap">${star}<span class="cover">${row.image
+      <td class="song"><div class="song-wrap"><span class="cover">${row.image
         // No src yet: coverObserver sets it when the row comes near the screen.
         ? `<img decoding="async" width="52" height="52" alt="" data-src="${JACKET_URL}${encodeURIComponent(row.image)}">`
         : ""}</span><div class="song-text">` +
       `<div class="meta"><span>${esc(row.categoryShort)}</span>${cnText}</div>` +
       `${row.kana ? `<div class="kana">${esc(row.kana)}</div>` : ""}` +
       `<div class="title">${esc(row.title)}${type}</div><div class="artist">${esc(row.artist)}</div></div></div></td>
-      <td class="cat">${esc(row.category)}</td>${levels}<td class="cn">${cnMark}</td></tr>`);
+      <td class="cat">${esc(row.category)}</td>${levels}<td class="cn">${cnMark}</td><td class="bmc">${star}</td></tr>`);
   }
   document.getElementById("rows").innerHTML = html.length ? html.join("")
-    : `<tr><td class="empty-state" colspan="8">${bmOnly && !bookmarks.size
+    : `<tr><td class="empty-state" colspan="9">${bmOnly && !bookmarks.size
         ? "No bookmarks yet. Tap ☆ next to a song to bookmark it." : "No charts match these filters."}</td></tr>`;
   coverObserver.disconnect();
   document.querySelectorAll(".cover img[data-src]").forEach(img => coverObserver.observe(img));
@@ -465,10 +472,27 @@ document.getElementById("rows").addEventListener("error", event => {
   if (event.target.matches(".cover img")) event.target.style.visibility = "hidden";
 }, true);
 
-// Star buttons: toggle a bookmark.
+// Star buttons toggle a bookmark. In card view, a double tap anywhere on a card does too.
+// (Phones do not reliably send "dblclick" for a double tap, so time the taps here.)
+const cardView = matchMedia("(max-width: 860px)");
+let lastTap = { row: null, time: 0 };
 document.getElementById("rows").addEventListener("click", event => {
   const button = event.target.closest(".star");
-  if (!button) return;
+  if (button) return toggleBookmark(button);
+  if (!cardView.matches) return;
+  const row = event.target.closest("tr");
+  const star = row && row.querySelector(".star");
+  if (!star) return;
+  const now = Date.now();
+  if (lastTap.row === row && now - lastTap.time < 350) {
+    lastTap = { row: null, time: 0 };
+    toggleBookmark(star);
+  } else {
+    lastTap = { row, time: now };
+  }
+});
+
+function toggleBookmark(button) {
   const id = button.dataset.id;
   const marked = !bookmarks.has(id);
   if (marked) bookmarks.add(id); else bookmarks.delete(id);
@@ -480,7 +504,10 @@ document.getElementById("rows").addEventListener("click", event => {
   button.title = marked ? "Remove bookmark" : "Bookmark";
   button.setAttribute("aria-pressed", marked);
   button.closest("tr").classList.toggle("bm", marked);
-});
+  button.classList.remove("pop");
+  void button.offsetWidth; // restart the animation
+  button.classList.add("pop");
+}
 
 document.getElementById("bmClear").addEventListener("click", () => {
   if (!confirm(`Remove all ${bookmarks.size} bookmarks?`)) return;
