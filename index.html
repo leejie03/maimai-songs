@@ -444,35 +444,37 @@
         color: #fff;
         background: var(--c);
       }
-      /* Range ring: a 1.5px ring 1.5px outside the pill. A pill in both ranges gets
-     range 1's colour on the left half and range 2's on the right half.
-     The mask cuts out the middle, so only the ring shows. */
+      /* Range dots: a dot in the pill's top-right corner per range it matches.
+         A pill in both ranges gets two: range 1 on the left, range 2 on the right.
+         The outline in the row's background colour keeps the dot apart from the pill. */
       .pill {
         position: relative;
       }
-      .pill.hit1 {
-        --ring: var(--r1);
+      tr {
+        --dot-cut: var(--card);
       }
-      .pill.hit2 {
-        --ring: var(--r2);
+      tr.bm {
+        --dot-cut: color-mix(in srgb, #f5b301 7%, var(--card));
       }
-      .pill.hit1.hit2 {
-        --ring: linear-gradient(90deg, var(--r1) 50%, var(--r2) 50%);
-      }
-      .pill.hit1::before,
-      .pill.hit2::before {
+      .pill.hit1::after,
+      .pill.hit2::after,
+      .pill.hit1.hit2::before {
         content: '';
         position: absolute;
-        inset: -3px;
-        padding: 1.5px;
-        border-radius: 11px;
-        background: var(--ring);
+        top: -3px;
+        right: -3px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--r1);
+        box-shadow: 0 0 0 2px var(--dot-cut);
         pointer-events: none;
-        -webkit-mask:
-          linear-gradient(#000 0 0) content-box,
-          linear-gradient(#000 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
+      }
+      .pill.hit2::after {
+        background: var(--r2);
+      }
+      .pill.hit1.hit2::before {
+        right: 8px; /* range 1's dot, left of range 2's */
       }
       .basic {
         --c: var(--basic);
@@ -634,7 +636,6 @@
           display: block;
         }
         tbody tr {
-          /* Column gap > 2 × ring (3px each side), so neighbouring rings never touch */
           display: grid;
           grid-template-columns: repeat(5, 1fr);
           gap: 0.45rem 0.5rem;
