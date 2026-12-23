@@ -14,12 +14,29 @@
         margin: 0 auto;
         padding: 0 1rem 1rem;
       }
+      /* Title, status, rating link. Grid baseline alignment keeps the link on the title's
+         baseline in any font. Narrow screens: title and link on top, status full width below. */
       header {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: baseline;
+        gap: 0.25rem 1rem;
+        padding: 1rem 0 0.5rem;
+      }
+      .head-info {
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
         gap: 0.25rem 1rem;
-        padding: 1rem 0 0.5rem;
+      }
+      @media (max-width: 700px) {
+        header {
+          grid-template-columns: 1fr auto;
+        }
+        .head-info {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
       }
       h1 {
         font-size: 1.5rem;
@@ -29,7 +46,6 @@
         color: var(--accent);
       }
       .nav {
-        margin-left: auto;
         color: var(--accent);
         font-weight: 600;
         text-decoration: none;
@@ -270,6 +286,25 @@
       }
       td.bmc {
         text-align: center;
+      }
+      /* Link to the chart's DX rating table, under the star */
+      .rate {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 26px;
+        margin: 0 auto;
+        border-radius: 8px;
+        color: var(--muted);
+        opacity: 0.7;
+      }
+      @media (hover: hover) {
+        .rate:hover {
+          opacity: 1;
+          color: var(--accent);
+          background: color-mix(in srgb, var(--muted) 15%, transparent);
+        }
       }
       .sr-only {
         position: absolute;
@@ -651,11 +686,13 @@
     <div class="wrap">
       <header>
         <h1>maimai <span>DX</span> songs</h1>
-        <div id="status">Loading…</div>
-        <div class="bm-info" id="bmInfo" hidden>
-          <span class="star-icon" style="color: #f5b301">★</span>
-          <span id="bmCount">0</span> bookmarked ·
-          <button class="link-btn" id="bmClear">Clear all</button>
+        <div class="head-info">
+          <div id="status">Loading…</div>
+          <div class="bm-info" id="bmInfo" hidden>
+            <span class="star-icon" style="color: #f5b301">★</span>
+            <span id="bmCount">0</span> bookmarked ·
+            <button class="link-btn" id="bmClear">Clear all</button>
+          </div>
         </div>
         <a class="nav" href="rating.html">DX rating →</a>
       </header>
@@ -979,6 +1016,10 @@
           (DATA_DATE ? ` · data updated ${DATA_DATE.toLocaleDateString()}` : '');
       }
 
+      // Bar-chart icon for the link to the chart's rating table.
+      const RATE_ICON =
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V13M12 20V8M19 20V4"/></svg>';
+
       function buildRow(row) {
         const levels = DIFFS.map(([d, label]) => {
           const level = row.levels[d];
@@ -998,7 +1039,8 @@
           `${row.kana ? `<div class="kana">${esc(row.kana)}</div>` : ''}` +
           `<div class="title">${esc(row.title)}${type}</div><div class="artist">${esc(row.artist)}</div></div></div></td>` +
           `<td class="cat">${esc(row.category)}</td>${levels}<td class="cn">${cnMark}</td>` +
-          `<td class="bmc"><button class="star" data-id="${esc(row.id)}"></button></td>`;
+          `<td class="bmc"><button class="star" data-id="${esc(row.id)}"></button>` +
+          `<a class="rate" href="rating.html#${encodeURIComponent(`${row.type}:${row.title}`)}" title="DX rating" aria-label="DX rating for ${esc(row.title)}">${RATE_ICON}</a></td>`;
         tr.pills = [...tr.querySelectorAll('.pill')];
         return tr;
       }
@@ -1120,7 +1162,7 @@
       document.getElementById('rows').addEventListener('click', (event) => {
         const button = event.target.closest('.star');
         if (button) return toggleBookmark(button);
-        if (!cardView.matches) return;
+        if (!cardView.matches || event.target.closest('.rate')) return;
         const row = event.target.closest('tr');
         const star = row && row.querySelector('.star');
         if (!star) return;
