@@ -62,7 +62,7 @@
   /* Fixed layout: column widths come from <colgroup> and never change with the content.
      Only the song column takes the remaining space. */
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .table-wrap { container-type: inline-size; --lv-w: 3.8rem; --cn-w: 2.6rem; --bm-w: 2.6rem; }
+  .table-wrap { container-type: inline-size; --lv-w: 4rem; --cn-w: 2.6rem; --bm-w: 2.6rem; }
   col.c-lv { width: var(--lv-w); } col.c-cn { width: var(--cn-w); } col.c-bm { width: var(--bm-w); }
   /* Category: at most 30% of the song column (= 0.3 / 1.3 of the space the two share), and at most 10.5rem.
      The shared space is the table width minus the 5 level columns, CN and the bookmark column. */
@@ -92,7 +92,7 @@
 
   .tag {
     display: inline-block; font-size: .6rem; font-weight: 800; line-height: 1.35;
-    padding: 0 .3rem; border-radius: 4px; letter-spacing: .02em; vertical-align: .15em;
+    padding: 0 .35rem; border-radius: 999px; letter-spacing: .02em; vertical-align: .15em;
   }
   .tag.DX { background: #ffd84d; color: #5a4300; }
   .tag.STD { background: #4fc3f7; color: #003a52; }
@@ -171,7 +171,8 @@
     thead { display: none; }
     table, tbody { display: block; }
     tbody tr {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem .3rem;
+      /* Column gap > 2 × ring (4px each side), so neighbouring rings never touch */
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem .7rem;
       grid-template-areas: "song song song song song" "l1 l2 l3 l4 l5";
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
       padding: .65rem; margin-bottom: .5rem;
