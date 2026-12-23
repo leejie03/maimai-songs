@@ -1,0 +1,35 @@
+name: Update song data
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # every day at 03:00 UTC
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download song lists
+        run: |
+          mkdir -p data
+          curl -sfL -m 60 -A "Mozilla/5.0" -o data/sega.json https://maimai.sega.jp/data/maimai_songs.json
+          curl -sfL -m 60 -A "Mozilla/5.0" -o data/cn.json https://www.diving-fish.com/api/maimaidxprober/music_data
+          # Do not commit a broken download.
+          python3 -c "import json; [json.load(open(f)) for f in ('data/sega.json', 'data/cn.json')]"
+
+      - name: Commit if changed
+        run: |
+          git add data
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update song data"
+          git push

@@ -1,0 +1,12 @@
+# maimai DX songs
+
+A searchable list of every maimai DX chart and its levels: https://leejie03.github.io/maimai-songs/
+
+- Song data comes from SEGA's official Japanese song list. Utage charts are left out.
+- "CN" shows whether a chart is on the Chinese server, based on the diving-fish song list.
+- The level range filter shows charts that have one difficulty in each range.
+- Bookmarks are saved in your browser.
+
+A GitHub Actions workflow (`.github/workflows/update-data.yml`) downloads both lists into `data/` every day.
+
+To preview locally: `python3 -m http.server`, then open http://localhost:8000.
