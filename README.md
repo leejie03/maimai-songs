@@ -7,7 +7,10 @@ A searchable list of every maimai DX chart and its levels: https://leejie03.gith
 - The level range filter shows charts that have one difficulty in each range. Levels are picked on wheels built with [ui-sdk](https://ui-sdk.dev) (Popover, Listbox and `bindScrollPicker`).
 - Search matches titles, artists and SEGA's sort reading, also in romaji or kana (`hanato`, `tizyou` = `chijou`).
 - Cover images load from SEGA's maimai DX NET site (they are not stored in this repo).
-- Bookmarks and level selections are saved in your browser.
+- Bookmarks and level selections are saved in your browser. Bookmarks mode shows every bookmark; ones outside the level ranges show without range dots.
+- `rating.html` shows the DX rating each rank (AAA to SSS+) gives on a chart: internal level × achievement × rank factor, rounded down. Internal levels come from diving-fish, and are only used where the CN level matches JP's. Other charts show the range their shown level allows.
+
+`shared.js` and `shared.css` hold the code and styles both pages use.
 
 A GitHub Actions workflow (`.github/workflows/update-data.yml`) downloads both lists into `data/` every day.
 

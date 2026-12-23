@@ -7,53 +7,8 @@
     <title>maimai DX songs</title>
     <script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.26.js"></script>
     <link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.26.css" />
+    <link rel="stylesheet" href="shared.css" />
     <style>
-      :root {
-        --bg: #f5f6fa;
-        --card: #fff;
-        --text: #1d1f27;
-        --muted: #6b7080;
-        --line: #e4e6ee;
-        --accent: #e5357a;
-        --r1: #f0a500;
-        --r2: #1e90ff;
-        --basic: #1f9e45;
-        --advanced: #d99400;
-        --expert: #e0354b;
-        --master: #9a40d3;
-        --remaster: #a974e0;
-        --radius: 12px;
-        /* Level text: a darker shade on light backgrounds */
-        --mix-to: black;
-        --mix-amount: 78%;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #14151b;
-          --card: #1e2029;
-          --text: #e9eaf0;
-          --muted: #9a9fb0;
-          --line: #2e313d;
-          /* ...and a lighter shade on dark backgrounds */
-          --mix-to: white;
-          --mix-amount: 55%;
-        }
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--text);
-        font:
-          15px/1.45 system-ui,
-          -apple-system,
-          'Segoe UI',
-          'Hiragino Sans',
-          'Noto Sans JP',
-          sans-serif;
-      }
       .wrap {
         max-width: 1200px;
         margin: 0 auto;
@@ -72,6 +27,12 @@
       }
       h1 span {
         color: var(--accent);
+      }
+      .nav {
+        margin-left: auto;
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
       }
       #status {
         color: var(--muted);
@@ -391,24 +352,6 @@
         text-align: center;
       }
 
-      .tag {
-        display: inline-block;
-        font-size: 0.6rem;
-        font-weight: 800;
-        line-height: 1.35;
-        padding: 0 0.35rem;
-        border-radius: 999px;
-        letter-spacing: 0.02em;
-        vertical-align: 0.15em;
-      }
-      .tag.DX {
-        background: #ffd84d;
-        color: #5a4300;
-      }
-      .tag.STD {
-        background: #4fc3f7;
-        color: #003a52;
-      }
       .title .tag {
         margin-left: 0.3rem;
       }
@@ -421,29 +364,6 @@
         opacity: 0.6;
       }
 
-      /* Level pills, colored by difficulty */
-      .pill {
-        display: inline-block;
-        width: 100%;
-        padding: 0.3rem 0;
-        border-radius: 8px;
-        font-size: 1rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        text-align: center;
-        color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
-        background: color-mix(in srgb, var(--c) 18%, transparent);
-      }
-      .pill.empty {
-        color: var(--muted);
-        background: none;
-        opacity: 0.5;
-        font-weight: 400;
-      }
-      .pill.hit {
-        color: #fff;
-        background: var(--c);
-      }
       /* Range dots: a dot in the pill's top-right corner per range it matches.
          A pill in both ranges gets two: range 1 on the left, range 2 on the right.
          The outline in the row's background colour keeps the dot apart from the pill. */
@@ -475,21 +395,6 @@
       }
       .pill.hit1.hit2::before {
         right: 8px; /* range 1's dot, left of range 2's */
-      }
-      .basic {
-        --c: var(--basic);
-      }
-      .advanced {
-        --c: var(--advanced);
-      }
-      .expert {
-        --c: var(--expert);
-      }
-      .master {
-        --c: var(--master);
-      }
-      .remaster {
-        --c: var(--remaster);
       }
       th.lv {
         color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
@@ -752,6 +657,7 @@
           <span id="bmCount">0</span> bookmarked ·
           <button class="link-btn" id="bmClear">Clear all</button>
         </div>
+        <a class="nav" href="rating.html">DX rating →</a>
       </header>
 
       <div class="filters" id="filters">
@@ -808,187 +714,24 @@
     <script type="module">
       import { bindScrollPicker } from 'https://ui-sdk.dev/web@0.1.0-beta.26/core.js';
       import { sheetPhysics } from 'https://ui-sdk.dev/web@0.1.0-beta.26/drawer.js';
+      import {
+        DIFFS,
+        SORT_ORDER,
+        CHART_TYPES,
+        CATEGORIES,
+        UTAGE,
+        JACKET_URL,
+        levelValue,
+        key,
+        kanaToRomaji,
+        looseRomaji,
+        romajiQuery,
+      } from './shared.js';
 
       // A snappier phone sheet. ui-popover has no physics option, but its sheet reads
       // these shared defaults each time it opens (default response 0.34 s).
       sheetPhysics.ios.response = 0.2;
 
-      // Column order in the table: id, short label, level suffix in SEGA's file.
-      const DIFFS = [
-        ['basic', 'BAS', 'bas'],
-        ['advanced', 'ADV', 'adv'],
-        ['expert', 'EXP', 'exp'],
-        ['master', 'MAS', 'mas'],
-        ['remaster', 'RE:M', 'remas'],
-      ];
-      // Sort priority: master, re:master, expert, advanced, basic (highest first).
-      const SORT_ORDER = ['master', 'remaster', 'expert', 'advanced', 'basic'];
-      // SEGA's key prefix -> chart type shown, and diving-fish's name for it.
-      const CHART_TYPES = [
-        ['dx_lev_', 'DX', 'DX'],
-        ['lev_', 'STD', 'SD'],
-      ];
-      // SEGA category -> [full name for the table, short name for the cards].
-      const CATEGORIES = {
-        'POPS＆アニメ': ['POPS & ANIME', 'POPS/Anime'],
-        'niconico＆ボーカロイド': ['niconico & VOCALOID', 'niconico'],
-        東方Project: ['東方Project', '東方'],
-        'ゲーム＆バラエティ': ['GAME & VARIETY', 'Game/Variety'],
-        maimai: ['maimai', 'maimai'],
-        'オンゲキ＆CHUNITHM': ['ONGEKI & CHUNITHM', 'Ongeki/Chuni'],
-      };
-      const UTAGE = '宴会場';
-      // Cover images are loaded from SEGA's maimai DX NET site, not stored in this repo.
-      // (maimai.sega.jp/storage/DX_jacket/ is missing about half of them.)
-      const JACKET_URL = 'https://maimaidx.jp/maimai-mobile/img/Music/';
-
-      // "13" -> 13, "13+" -> 13.6. Blank or unknown -> null.
-      function levelValue(level) {
-        const m = /^(\d+)(\+?)$/.exec(level || '');
-        return m ? Number(m[1]) + (m[2] ? 0.6 : 0) : null;
-      }
-      const key = (t) => t.normalize('NFKC').trim().toLowerCase();
-
-      // Romaji search. SEGA's sort readings use only the 46 plain katakana: no voicing
-      // marks (ド→ト), no small kana (ッ→ツ, ャ→ヤ) and no ー (ドーナツ→トオナツ). So both
-      // the query and the reading are reduced to one loose spelling before comparing.
-      const KANA = {
-        ア: 'a',
-        イ: 'i',
-        ウ: 'u',
-        エ: 'e',
-        オ: 'o',
-        カ: 'ka',
-        キ: 'ki',
-        ク: 'ku',
-        ケ: 'ke',
-        コ: 'ko',
-        サ: 'sa',
-        シ: 'shi',
-        ス: 'su',
-        セ: 'se',
-        ソ: 'so',
-        タ: 'ta',
-        チ: 'chi',
-        ツ: 'tsu',
-        テ: 'te',
-        ト: 'to',
-        ナ: 'na',
-        ニ: 'ni',
-        ヌ: 'nu',
-        ネ: 'ne',
-        ノ: 'no',
-        ハ: 'ha',
-        ヒ: 'hi',
-        フ: 'fu',
-        ヘ: 'he',
-        ホ: 'ho',
-        マ: 'ma',
-        ミ: 'mi',
-        ム: 'mu',
-        メ: 'me',
-        モ: 'mo',
-        ヤ: 'ya',
-        ユ: 'yu',
-        ヨ: 'yo',
-        ラ: 'ra',
-        リ: 'ri',
-        ル: 'ru',
-        レ: 're',
-        ロ: 'ro',
-        ワ: 'wa',
-        ヰ: 'i',
-        ヱ: 'e',
-        ヲ: 'wo',
-        ン: 'n',
-        ガ: 'ga',
-        ギ: 'gi',
-        グ: 'gu',
-        ゲ: 'ge',
-        ゴ: 'go',
-        ザ: 'za',
-        ジ: 'ji',
-        ズ: 'zu',
-        ゼ: 'ze',
-        ゾ: 'zo',
-        ダ: 'da',
-        ヂ: 'ji',
-        ヅ: 'zu',
-        デ: 'de',
-        ド: 'do',
-        バ: 'ba',
-        ビ: 'bi',
-        ブ: 'bu',
-        ベ: 'be',
-        ボ: 'bo',
-        パ: 'pa',
-        ピ: 'pi',
-        プ: 'pu',
-        ペ: 'pe',
-        ポ: 'po',
-        ヴ: 'vu',
-        ァ: 'a',
-        ィ: 'i',
-        ゥ: 'u',
-        ェ: 'e',
-        ォ: 'o',
-        ャ: 'ya',
-        ュ: 'yu',
-        ョ: 'yo',
-        ッ: 'tsu',
-        ヮ: 'wa',
-      };
-      function kanaToRomaji(text) {
-        let out = '';
-        for (const ch of text.normalize('NFKC')) {
-          const code = ch.codePointAt(0);
-          const kata = code >= 0x3041 && code <= 0x3096 ? String.fromCodePoint(code + 0x60) : ch; // hiragana → katakana
-          if (kata === 'ー') out += out.match(/[aeiou]$/)?.[0] ?? '';
-          else out += KANA[kata] ?? kata;
-        }
-        return out;
-      }
-      // dropSmallTsu: also treat ツ before a consonant as a small ッ (ケツト = ketto).
-      function looseRomaji(text, dropSmallTsu = false) {
-        let s = text
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, '')
-          .replace(/m(?=[bmp])/g, 'n')
-          .replace(/tch/g, 'tty')
-          .replace(/shi/g, 'si')
-          .replace(/sh/g, 'sy')
-          .replace(/chi/g, 'ti')
-          .replace(/ch/g, 'ty')
-          .replace(/tsu/g, 'tu')
-          .replace(/ji/g, 'zi')
-          .replace(/j/g, 'zy')
-          .replace(/dzu|du/g, 'zu')
-          .replace(/di/g, 'zi')
-          .replace(/wo/g, 'o')
-          .replace(/w(?=[ie])/g, 'u')
-          .replace(/fu/g, 'hu')
-          .replace(/hu(?=[aeio])/g, 'h')
-          .replace(/f/g, 'h')
-          .replace(/v/g, 'b')
-          .replace(/l/g, 'r')
-          .replace(/[cq]/g, 'k')
-          .replace(/([^aeiou])iy/g, '$1y')
-          .replace(/([^aeiou])ie/g, '$1ye') // シヤ = sya = sha, シエ = sye = je
-          .replace(/g/g, 'k')
-          .replace(/z/g, 's')
-          .replace(/d/g, 't')
-          .replace(/[bp]/g, 'h'); // no voicing marks
-        if (dropSmallTsu) s = s.replace(/tu(?=[ksth])/g, ''); // っ only comes before k, s, t, p (p → h above)
-        return s
-          .replace(/(.)\1+/g, '$1')
-          .replace(/ou/g, 'o')
-          .replace(/ei/g, 'e'); // long vowels, double consonants
-      }
-      // Only for queries in romaji or kana; anything with kanji is left to the plain search.
-      const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s'’-]+$/iu;
-      function romajiQuery(query) {
-        return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : '';
-      }
 
       // Level choices for the range menus: 1, 1+, ... 15.
       const LEVELS = [];
@@ -1195,12 +938,18 @@
           if (cnOnly && !row.cn) continue;
           if (search && !row.search.includes(search) && !(romaji && row.romaji.includes(romaji)))
             continue;
-          const h1 = hits(row, r1),
+          let h1 = hits(row, r1),
             h2 = hits(row, r2);
-          if (h1 && !h1.length) continue;
-          if (h2 && !h2.length) continue;
-          // Both ranges on: they must be met by two different difficulties.
-          if (h1 && h2 && !h1.some((a) => h2.some((b) => a !== b))) continue;
+          const matches =
+            (!h1 || h1.length > 0) &&
+            (!h2 || h2.length > 0) &&
+            // Both ranges on: they must be met by two different difficulties.
+            !(h1 && h2 && !h1.some((a) => h2.some((b) => a !== b)));
+          // Bookmarks mode shows every bookmark; ones outside the ranges get no dots.
+          if (!matches) {
+            if (!bmOnly) continue;
+            h1 = h2 = null;
+          }
 
           // Rows are built once and reused, so loaded covers stay put (no flashing).
           const el = (row.el ||= buildRow(row));

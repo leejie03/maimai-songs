@@ -1,0 +1,178 @@
+// Shared by index.html and rating.html: chart data shapes and the search helpers.
+
+// Column order in the table: id, short label, level suffix in SEGA's file.
+export const DIFFS = [
+  ['basic', 'BAS', 'bas'],
+  ['advanced', 'ADV', 'adv'],
+  ['expert', 'EXP', 'exp'],
+  ['master', 'MAS', 'mas'],
+  ['remaster', 'RE:M', 'remas'],
+];
+// Sort priority: master, re:master, expert, advanced, basic (highest first).
+export const SORT_ORDER = ['master', 'remaster', 'expert', 'advanced', 'basic'];
+// SEGA's key prefix -> chart type shown, and diving-fish's name for it.
+export const CHART_TYPES = [
+  ['dx_lev_', 'DX', 'DX'],
+  ['lev_', 'STD', 'SD'],
+];
+// SEGA category -> [full name for the table, short name for the cards].
+export const CATEGORIES = {
+  'POPS＆アニメ': ['POPS & ANIME', 'POPS/Anime'],
+  'niconico＆ボーカロイド': ['niconico & VOCALOID', 'niconico'],
+  東方Project: ['東方Project', '東方'],
+  'ゲーム＆バラエティ': ['GAME & VARIETY', 'Game/Variety'],
+  maimai: ['maimai', 'maimai'],
+  'オンゲキ＆CHUNITHM': ['ONGEKI & CHUNITHM', 'Ongeki/Chuni'],
+};
+export const UTAGE = '宴会場';
+// Cover images are loaded from SEGA's maimai DX NET site, not stored in this repo.
+// (maimai.sega.jp/storage/DX_jacket/ is missing about half of them.)
+export const JACKET_URL = 'https://maimaidx.jp/maimai-mobile/img/Music/';
+
+// "13" -> 13, "13+" -> 13.6. Blank or unknown -> null.
+export function levelValue(level) {
+  const m = /^(\d+)(\+?)$/.exec(level || '');
+  return m ? Number(m[1]) + (m[2] ? 0.6 : 0) : null;
+}
+export const key = (t) => t.normalize('NFKC').trim().toLowerCase();
+
+// Romaji search. SEGA's sort readings use only the 46 plain katakana: no voicing
+// marks (ド→ト), no small kana (ッ→ツ, ャ→ヤ) and no ー (ドーナツ→トオナツ). So both
+// the query and the reading are reduced to one loose spelling before comparing.
+export const KANA = {
+  ア: 'a',
+  イ: 'i',
+  ウ: 'u',
+  エ: 'e',
+  オ: 'o',
+  カ: 'ka',
+  キ: 'ki',
+  ク: 'ku',
+  ケ: 'ke',
+  コ: 'ko',
+  サ: 'sa',
+  シ: 'shi',
+  ス: 'su',
+  セ: 'se',
+  ソ: 'so',
+  タ: 'ta',
+  チ: 'chi',
+  ツ: 'tsu',
+  テ: 'te',
+  ト: 'to',
+  ナ: 'na',
+  ニ: 'ni',
+  ヌ: 'nu',
+  ネ: 'ne',
+  ノ: 'no',
+  ハ: 'ha',
+  ヒ: 'hi',
+  フ: 'fu',
+  ヘ: 'he',
+  ホ: 'ho',
+  マ: 'ma',
+  ミ: 'mi',
+  ム: 'mu',
+  メ: 'me',
+  モ: 'mo',
+  ヤ: 'ya',
+  ユ: 'yu',
+  ヨ: 'yo',
+  ラ: 'ra',
+  リ: 'ri',
+  ル: 'ru',
+  レ: 're',
+  ロ: 'ro',
+  ワ: 'wa',
+  ヰ: 'i',
+  ヱ: 'e',
+  ヲ: 'wo',
+  ン: 'n',
+  ガ: 'ga',
+  ギ: 'gi',
+  グ: 'gu',
+  ゲ: 'ge',
+  ゴ: 'go',
+  ザ: 'za',
+  ジ: 'ji',
+  ズ: 'zu',
+  ゼ: 'ze',
+  ゾ: 'zo',
+  ダ: 'da',
+  ヂ: 'ji',
+  ヅ: 'zu',
+  デ: 'de',
+  ド: 'do',
+  バ: 'ba',
+  ビ: 'bi',
+  ブ: 'bu',
+  ベ: 'be',
+  ボ: 'bo',
+  パ: 'pa',
+  ピ: 'pi',
+  プ: 'pu',
+  ペ: 'pe',
+  ポ: 'po',
+  ヴ: 'vu',
+  ァ: 'a',
+  ィ: 'i',
+  ゥ: 'u',
+  ェ: 'e',
+  ォ: 'o',
+  ャ: 'ya',
+  ュ: 'yu',
+  ョ: 'yo',
+  ッ: 'tsu',
+  ヮ: 'wa',
+};
+export function kanaToRomaji(text) {
+  let out = '';
+  for (const ch of text.normalize('NFKC')) {
+    const code = ch.codePointAt(0);
+    const kata = code >= 0x3041 && code <= 0x3096 ? String.fromCodePoint(code + 0x60) : ch; // hiragana → katakana
+    if (kata === 'ー') out += out.match(/[aeiou]$/)?.[0] ?? '';
+    else out += KANA[kata] ?? kata;
+  }
+  return out;
+}
+// dropSmallTsu: also treat ツ before a consonant as a small ッ (ケツト = ketto).
+export function looseRomaji(text, dropSmallTsu = false) {
+  let s = text
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .replace(/m(?=[bmp])/g, 'n')
+    .replace(/tch/g, 'tty')
+    .replace(/shi/g, 'si')
+    .replace(/sh/g, 'sy')
+    .replace(/chi/g, 'ti')
+    .replace(/ch/g, 'ty')
+    .replace(/tsu/g, 'tu')
+    .replace(/ji/g, 'zi')
+    .replace(/j/g, 'zy')
+    .replace(/dzu|du/g, 'zu')
+    .replace(/di/g, 'zi')
+    .replace(/wo/g, 'o')
+    .replace(/w(?=[ie])/g, 'u')
+    .replace(/fu/g, 'hu')
+    .replace(/hu(?=[aeio])/g, 'h')
+    .replace(/f/g, 'h')
+    .replace(/v/g, 'b')
+    .replace(/l/g, 'r')
+    .replace(/[cq]/g, 'k')
+    .replace(/([^aeiou])iy/g, '$1y')
+    .replace(/([^aeiou])ie/g, '$1ye') // シヤ = sya = sha, シエ = sye = je
+    .replace(/g/g, 'k')
+    .replace(/z/g, 's')
+    .replace(/d/g, 't')
+    .replace(/[bp]/g, 'h'); // no voicing marks
+  if (dropSmallTsu) s = s.replace(/tu(?=[ksth])/g, ''); // っ only comes before k, s, t, p (p → h above)
+  return s
+    .replace(/(.)\1+/g, '$1')
+    .replace(/ou/g, 'o')
+    .replace(/ei/g, 'e'); // long vowels, double consonants
+}
+// Only for queries in romaji or kana; anything with kanji is left to the plain search.
+export const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s'’-]+$/iu;
+export function romajiQuery(query) {
+  return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : '';
+}

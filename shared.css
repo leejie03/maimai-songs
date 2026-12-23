@@ -1,0 +1,106 @@
+/* Shared by index.html and rating.html: colours, page base, DX/STD tags and level pills. */
+:root {
+  --bg: #f5f6fa;
+  --card: #fff;
+  --text: #1d1f27;
+  --muted: #6b7080;
+  --line: #e4e6ee;
+  --accent: #e5357a;
+  --r1: #f0a500;
+  --r2: #1e90ff;
+  --basic: #1f9e45;
+  --advanced: #d99400;
+  --expert: #e0354b;
+  --master: #9a40d3;
+  --remaster: #a974e0;
+  --radius: 12px;
+  /* Level text: a darker shade on light backgrounds */
+  --mix-to: black;
+  --mix-amount: 78%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14151b;
+    --card: #1e2029;
+    --text: #e9eaf0;
+    --muted: #9a9fb0;
+    --line: #2e313d;
+    /* ...and a lighter shade on dark backgrounds */
+    --mix-to: white;
+    --mix-amount: 55%;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    15px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Hiragino Sans',
+    'Noto Sans JP',
+    sans-serif;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 1.35;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  vertical-align: 0.15em;
+}
+.tag.DX {
+  background: #ffd84d;
+  color: #5a4300;
+}
+.tag.STD {
+  background: #4fc3f7;
+  color: #003a52;
+}
+
+/* Level pills, colored by difficulty */
+.pill {
+  display: inline-block;
+  width: 100%;
+  padding: 0.3rem 0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+.pill.empty {
+  color: var(--muted);
+  background: none;
+  opacity: 0.5;
+  font-weight: 400;
+}
+.pill.hit {
+  color: #fff;
+  background: var(--c);
+}
+
+.basic {
+  --c: var(--basic);
+}
+.advanced {
+  --c: var(--advanced);
+}
+.expert {
+  --c: var(--expert);
+}
+.master {
+  --c: var(--master);
+}
+.remaster {
+  --c: var(--remaster);
+}
