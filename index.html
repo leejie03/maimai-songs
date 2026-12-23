@@ -284,12 +284,18 @@ for (let n = 1; n <= 15; n++) { LEVELS.push(String(n)); if (n < 15) LEVELS.push(
 const LOWEST = levelValue(LEVELS[0]), HIGHEST = levelValue(LEVELS[LEVELS.length - 1]);
 
 function buildRange(el, n) {
-  const options = LEVELS.map(l => `<option value="${levelValue(l)}">${l}</option>`).join("");
+  // Highest level first in the menus.
+  const options = [...LEVELS].reverse().map(l => `<option value="${levelValue(l)}">${l}</option>`).join("");
   el.insertAdjacentHTML("beforeend", `
     <select data-f="min" aria-label="Range ${n} from level">${options}</select>
     <span class="dash">–</span>
     <select data-f="max" aria-label="Range ${n} to level">${options}</select>`);
-  el.querySelector('[data-f="max"]').selectedIndex = LEVELS.length - 1;
+  resetRange(el);
+}
+// Full span (1–15) = range off. Set by value, so the menu order does not matter.
+function resetRange(el) {
+  el.querySelector('[data-f="min"]').value = String(LOWEST);
+  el.querySelector('[data-f="max"]').value = String(HIGHEST);
 }
 buildRange(document.getElementById("range1"), 1);
 buildRange(document.getElementById("range2"), 2);
@@ -470,9 +476,7 @@ filters.addEventListener("input", event => {
   render();
 });
 document.getElementById("reset").addEventListener("click", () => {
-  filters.querySelectorAll("select").forEach(s => {
-    s.selectedIndex = s.dataset.f === "max" ? LEVELS.length - 1 : 0;
-  });
+  filters.querySelectorAll(".range").forEach(resetRange);
   document.getElementById("search").value = "";
   document.getElementById("cnOnly").checked = false;
   document.getElementById("bmOnly").checked = false;
