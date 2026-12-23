@@ -530,7 +530,8 @@
         const aOf = (px) => {
           const t = Math.min(Math.max((px - m.l) / seg, 0), ZONES.length - 1e-9);
           const i = Math.floor(t);
-          return Math.min(Math.floor((BOUNDS[i] + (t - i) * (BOUNDS[i + 1] - BOUNDS[i])) * 100) / 100, 100.5);
+          // Scores go up to 101%; rateAt caps the rating at 100.5%.
+          return Math.min(Math.round((BOUNDS[i] + (t - i) * (BOUNDS[i + 1] - BOUNDS[i])) * 100) / 100, 101);
         };
         let lo = Math.min(...columns.map((c) => rateAt(levelsOf(c)[0], 94)));
         let hi = Math.max(...columns.map((c) => rateAt(levelsOf(c)[1], 100.5)));
