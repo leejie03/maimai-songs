@@ -1,405 +1,1032 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>maimai DX songs</title>
-<script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.26.js"></script>
-<link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.26.css">
-<style>
-  :root {
-    --bg: #f5f6fa; --card: #fff; --text: #1d1f27; --muted: #6b7080; --line: #e4e6ee;
-    --accent: #e5357a; --r1: #f0a500; --r2: #1e90ff;
-    --basic: #1f9e45; --advanced: #d99400; --expert: #e0354b; --master: #9a40d3; --remaster: #a974e0;
-    --radius: 12px;
-    /* Level text: a darker shade on light backgrounds */
-    --mix-to: black; --mix-amount: 78%;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #14151b; --card: #1e2029; --text: #e9eaf0; --muted: #9a9fb0; --line: #2e313d;
-      /* ...and a lighter shade on dark backgrounds */
-      --mix-to: white; --mix-amount: 55%;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
-  }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 1rem 1rem; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; padding: 1rem 0 .5rem; }
-  h1 { font-size: 1.5rem; margin: 0; }
-  h1 span { color: var(--accent); }
-  #status { color: var(--muted); font-size: .9rem; }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>maimai DX songs</title>
+    <script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.26.js"></script>
+    <link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.26.css" />
+    <style>
+      :root {
+        --bg: #f5f6fa;
+        --card: #fff;
+        --text: #1d1f27;
+        --muted: #6b7080;
+        --line: #e4e6ee;
+        --accent: #e5357a;
+        --r1: #f0a500;
+        --r2: #1e90ff;
+        --basic: #1f9e45;
+        --advanced: #d99400;
+        --expert: #e0354b;
+        --master: #9a40d3;
+        --remaster: #a974e0;
+        --radius: 12px;
+        /* Level text: a darker shade on light backgrounds */
+        --mix-to: black;
+        --mix-amount: 78%;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14151b;
+          --card: #1e2029;
+          --text: #e9eaf0;
+          --muted: #9a9fb0;
+          --line: #2e313d;
+          /* ...and a lighter shade on dark backgrounds */
+          --mix-to: white;
+          --mix-amount: 55%;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.45 system-ui,
+          -apple-system,
+          'Segoe UI',
+          'Hiragino Sans',
+          'Noto Sans JP',
+          sans-serif;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem 1rem;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 1rem;
+        padding: 1rem 0 0.5rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      #status {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
 
-  /* Filter bar: stays at the top while scrolling */
-  .filters {
-    position: sticky; top: 0; z-index: 2;
-    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
-    margin: 0 -1rem .75rem; padding: .6rem 1rem;
-    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-  }
-  /* ui-sdk's theme tokens, matched to this page */
-  :root {
-    --ui-background: var(--card); --ui-foreground: var(--text); --ui-border: var(--line); --ui-input: var(--line);
-    --ui-muted: color-mix(in srgb, var(--muted) 15%, transparent); --ui-muted-foreground: var(--muted);
-    --ui-primary: var(--accent); --ui-primary-foreground: #fff; --ui-ring: var(--accent);
-  }
+      /* Filter bar: stays at the top while scrolling */
+      .filters {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        margin: 0 -1rem 0.75rem;
+        padding: 0.6rem 1rem;
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      /* ui-sdk's theme tokens, matched to this page */
+      :root {
+        --ui-background: var(--card);
+        --ui-foreground: var(--text);
+        --ui-border: var(--line);
+        --ui-input: var(--line);
+        --ui-muted: color-mix(in srgb, var(--muted) 15%, transparent);
+        --ui-muted-foreground: var(--muted);
+        --ui-primary: var(--accent);
+        --ui-primary-foreground: #fff;
+        --ui-ring: var(--accent);
+      }
 
-  /* Level ranges: a button per range opens two wheels (From and To) */
-  .ranges { display: flex; gap: .5rem; }
-  .range-btn { display: flex; align-items: center; gap: .45rem; min-width: 7.6rem; font-variant-numeric: tabular-nums; }
-  .range-btn .dot { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
-  .range-btn .range-label { flex: 1; text-align: left; white-space: nowrap; }
-  .range-btn.off .range-label { color: var(--muted); }
-  .range-panel { padding: .8rem; width: 15rem; }
-  .range-panel[data-presentation="sheet"] { width: auto; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
-  .range-panel ui-popover-title { display: block; font-weight: 700; margin-bottom: .4rem; }
-  .wheels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-  .wheel-label { text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-  /* The band behind the centre option; the list is transparent over it */
-  .wheel-box { position: relative; }
-  .wheel-box::before {
-    content: ""; position: absolute; inset: 50% 0 auto; height: 36px; translate: 0 -50%;
-    border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none;
-  }
-  .wheel {
-    position: relative; display: block; width: 100%; min-width: 0; height: 180px; padding: 72px 0; overflow-y: auto;
-    scroll-snap-type: y mandatory; scrollbar-width: none; border: 0; background: none; border-radius: 8px;
-    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
-  }
-  .wheel::-webkit-scrollbar { display: none; }
-  .wheel [role="option"] {
-    height: 36px; padding: 0; scroll-snap-align: center; background: none;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
-    /* max(x, -x) is abs(x), which older browsers lack */
-    transform: perspective(400px) rotateX(calc(var(--picker-offset, 0) * -24deg));
-    opacity: calc(1 - max(var(--picker-offset, 0), -1 * var(--picker-offset, 0)) * .28);
-  }
-  .wheel [role="option"][data-selected] { color: var(--accent); background: none; }
-  .pop-actions { display: flex; justify-content: space-between; gap: .5rem; margin-top: .7rem; }
-  .pop-actions button[data-variant="solid"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .other { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 240px; }
-  input[type=search], button {
-    font: inherit; font-size: 16px; /* 16px stops iOS from zooming in on focus */
-    height: 36px; padding: 0 .5rem;
-    color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px;
-  }
-  input[type=search] { flex: 1; min-width: 0; }
-  button { cursor: pointer; padding: 0 .8rem; }
-  button:hover { border-color: var(--muted); }
-  .check { display: flex; align-items: center; gap: .3rem; cursor: pointer; user-select: none; white-space: nowrap; }
-  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+      /* Level ranges: a button per range opens two wheels (From and To) */
+      .ranges {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .range-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 7.6rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .range-btn .dot {
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 50%;
+        flex: none;
+      }
+      .range-btn .range-label {
+        flex: 1;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .range-btn.off .range-label {
+        color: var(--muted);
+      }
+      .range-panel {
+        padding: 0.8rem;
+        width: 15rem;
+      }
+      .range-panel[data-presentation='sheet'] {
+        width: auto;
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+      }
+      .range-panel ui-popover-title {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+      }
+      .wheels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+      .wheel-label {
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      /* The band behind the centre option; the list is transparent over it */
+      .wheel-box {
+        position: relative;
+      }
+      .wheel-box::before {
+        content: '';
+        position: absolute;
+        inset: 50% 0 auto;
+        height: 36px;
+        translate: 0 -50%;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+        pointer-events: none;
+      }
+      .wheel {
+        position: relative;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 180px;
+        padding: 72px 0;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        border: 0;
+        background: none;
+        border-radius: 8px;
+        mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+      }
+      .wheel::-webkit-scrollbar {
+        display: none;
+      }
+      .wheel [role='option'] {
+        height: 36px;
+        padding: 0;
+        scroll-snap-align: center;
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        /* max(x, -x) is abs(x), which older browsers lack */
+        transform: perspective(400px) rotateX(calc(var(--picker-offset, 0) * -24deg));
+        opacity: calc(1 - max(var(--picker-offset, 0), -1 * var(--picker-offset, 0)) * 0.28);
+      }
+      .wheel [role='option'][data-selected] {
+        color: var(--accent);
+        background: none;
+      }
+      .pop-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-top: 0.7rem;
+      }
+      .pop-actions button[data-variant='solid'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .other {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        min-width: 240px;
+      }
+      input[type='search'],
+      button {
+        font: inherit;
+        font-size: 16px; /* 16px stops iOS from zooming in on focus */
+        height: 36px;
+        padding: 0 0.5rem;
+        color: var(--text);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      input[type='search'] {
+        flex: 1;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        padding: 0 0.8rem;
+      }
+      button:hover {
+        border-color: var(--muted);
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+      }
+      .check input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
 
-  /* Table */
-  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-  /* Fixed layout: column widths come from <colgroup> and never change with the content.
+      /* Table */
+      .table-wrap {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      /* Fixed layout: column widths come from <colgroup> and never change with the content.
      Only the song column takes the remaining space. */
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .table-wrap { container-type: inline-size; --lv-w: 3.8rem; --cn-w: 2.6rem; --bm-w: 2.6rem; }
-  col.c-lv { width: var(--lv-w); } col.c-cn { width: var(--cn-w); } col.c-bm { width: var(--bm-w); }
-  /* Category: at most 30% of the song column (= 0.3 / 1.3 of the space the two share), and at most 10.5rem.
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      .table-wrap {
+        container-type: inline-size;
+        --lv-w: 3.8rem;
+        --cn-w: 2.6rem;
+        --bm-w: 2.6rem;
+      }
+      col.c-lv {
+        width: var(--lv-w);
+      }
+      col.c-cn {
+        width: var(--cn-w);
+      }
+      col.c-bm {
+        width: var(--bm-w);
+      }
+      /* Category: at most 30% of the song column (= 0.3 / 1.3 of the space the two share), and at most 10.5rem.
      The shared space is the table width minus the 5 level columns, CN and the bookmark column. */
-  col.c-cat { width: min(10.5rem, (100cqw - 5 * var(--lv-w) - var(--cn-w) - var(--bm-w)) * .3 / 1.3); }
-  td.bmc { text-align: center; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  th, td { padding: .45rem .45rem; text-align: left; vertical-align: middle; }
-  th:first-child, td:first-child { padding-left: .7rem; }
-  th:last-child, td:last-child { padding-right: .5rem; }
-  thead th {
-    position: sticky; top: var(--filters-h, 0); z-index: 1; background: var(--card);
-    font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
-    border-bottom: 1px solid var(--line);
-  }
-  thead th:first-child { border-top-left-radius: var(--radius); }
-  thead th:last-child { border-top-right-radius: var(--radius); }
-  thead th.lv, thead th.cn, td.cn { text-align: center; }
-  tbody tr + tr td { border-top: 1px solid var(--line); }
-  tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
-  .title { font-weight: 600; }
-  .artist { color: var(--muted); font-size: .85rem; }
-  .title, .artist { overflow-wrap: anywhere; }
-  /* Sort reading, shown small above the title like furigana */
-  .kana { color: var(--muted); font-size: .68rem; line-height: 1.1; letter-spacing: .03em; overflow-wrap: anywhere; }
-  td.cat { color: var(--muted); font-size: .85rem; white-space: normal; overflow-wrap: anywhere; }
-  td.lv { text-align: center; }
+      col.c-cat {
+        width: min(10.5rem, (100cqw - 5 * var(--lv-w) - var(--cn-w) - var(--bm-w)) * 0.3 / 1.3);
+      }
+      td.bmc {
+        text-align: center;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 0.45rem 0.45rem;
+        text-align: left;
+        vertical-align: middle;
+      }
+      th:first-child,
+      td:first-child {
+        padding-left: 0.7rem;
+      }
+      th:last-child,
+      td:last-child {
+        padding-right: 0.5rem;
+      }
+      thead th {
+        position: sticky;
+        top: var(--filters-h, 0);
+        z-index: 1;
+        background: var(--card);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+      }
+      thead th:first-child {
+        border-top-left-radius: var(--radius);
+      }
+      thead th:last-child {
+        border-top-right-radius: var(--radius);
+      }
+      thead th.lv,
+      thead th.cn,
+      td.cn {
+        text-align: center;
+      }
+      tbody tr + tr td {
+        border-top: 1px solid var(--line);
+      }
+      tbody tr:hover {
+        background: color-mix(in srgb, var(--accent) 5%, transparent);
+      }
+      .title {
+        font-weight: 600;
+      }
+      .artist {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .title,
+      .artist {
+        overflow-wrap: anywhere;
+      }
+      /* Sort reading, shown small above the title like furigana */
+      .kana {
+        color: var(--muted);
+        font-size: 0.68rem;
+        line-height: 1.1;
+        letter-spacing: 0.03em;
+        overflow-wrap: anywhere;
+      }
+      td.cat {
+        color: var(--muted);
+        font-size: 0.85rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      td.lv {
+        text-align: center;
+      }
 
-  .tag {
-    display: inline-block; font-size: .6rem; font-weight: 800; line-height: 1.35;
-    padding: 0 .35rem; border-radius: 999px; letter-spacing: .02em; vertical-align: .15em;
-  }
-  .tag.DX { background: #ffd84d; color: #5a4300; }
-  .tag.STD { background: #4fc3f7; color: #003a52; }
-  .title .tag { margin-left: .3rem; }
-  .cn-yes { color: var(--basic); font-weight: 700; }
-  .cn-no { color: var(--muted); opacity: .6; }
+      .tag {
+        display: inline-block;
+        font-size: 0.6rem;
+        font-weight: 800;
+        line-height: 1.35;
+        padding: 0 0.35rem;
+        border-radius: 999px;
+        letter-spacing: 0.02em;
+        vertical-align: 0.15em;
+      }
+      .tag.DX {
+        background: #ffd84d;
+        color: #5a4300;
+      }
+      .tag.STD {
+        background: #4fc3f7;
+        color: #003a52;
+      }
+      .title .tag {
+        margin-left: 0.3rem;
+      }
+      .cn-yes {
+        color: var(--basic);
+        font-weight: 700;
+      }
+      .cn-no {
+        color: var(--muted);
+        opacity: 0.6;
+      }
 
-  /* Level pills, colored by difficulty */
-  .pill {
-    display: inline-block; width: 100%; padding: .3rem 0; border-radius: 8px;
-    font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
-    color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
-    background: color-mix(in srgb, var(--c) 18%, transparent);
-  }
-  .pill.empty { color: var(--muted); background: none; opacity: .5; font-weight: 400; }
-  .pill.hit { color: #fff; background: var(--c); }
-  /* Range ring: a 1.5px ring 1.5px outside the pill. A pill in both ranges gets
+      /* Level pills, colored by difficulty */
+      .pill {
+        display: inline-block;
+        width: 100%;
+        padding: 0.3rem 0;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
+        background: color-mix(in srgb, var(--c) 18%, transparent);
+      }
+      .pill.empty {
+        color: var(--muted);
+        background: none;
+        opacity: 0.5;
+        font-weight: 400;
+      }
+      .pill.hit {
+        color: #fff;
+        background: var(--c);
+      }
+      /* Range ring: a 1.5px ring 1.5px outside the pill. A pill in both ranges gets
      range 1's colour on the left half and range 2's on the right half.
      The mask cuts out the middle, so only the ring shows. */
-  .pill { position: relative; }
-  .pill.hit1 { --ring: var(--r1); }
-  .pill.hit2 { --ring: var(--r2); }
-  .pill.hit1.hit2 { --ring: linear-gradient(90deg, var(--r1) 50%, var(--r2) 50%); }
-  .pill.hit1::before, .pill.hit2::before {
-    content: ""; position: absolute; inset: -3px; padding: 1.5px; border-radius: 11px;
-    background: var(--ring); pointer-events: none;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor; mask-composite: exclude;
-  }
-  .basic { --c: var(--basic); } .advanced { --c: var(--advanced); } .expert { --c: var(--expert); }
-  .master { --c: var(--master); } .remaster { --c: var(--remaster); }
-  th.lv { color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to)); }
+      .pill {
+        position: relative;
+      }
+      .pill.hit1 {
+        --ring: var(--r1);
+      }
+      .pill.hit2 {
+        --ring: var(--r2);
+      }
+      .pill.hit1.hit2 {
+        --ring: linear-gradient(90deg, var(--r1) 50%, var(--r2) 50%);
+      }
+      .pill.hit1::before,
+      .pill.hit2::before {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        padding: 1.5px;
+        border-radius: 11px;
+        background: var(--ring);
+        pointer-events: none;
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+      }
+      .basic {
+        --c: var(--basic);
+      }
+      .advanced {
+        --c: var(--advanced);
+      }
+      .expert {
+        --c: var(--expert);
+      }
+      .master {
+        --c: var(--master);
+      }
+      .remaster {
+        --c: var(--remaster);
+      }
+      th.lv {
+        color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
+      }
 
-  .empty-state { padding: 2rem; text-align: center; color: var(--muted); }
-  .meta { display: none; } /* only shown in card view */
+      .empty-state {
+        padding: 2rem;
+        text-align: center;
+        color: var(--muted);
+      }
+      .meta {
+        display: none;
+      } /* only shown in card view */
 
-  /* Bookmarks */
-  .song-wrap { display: flex; align-items: center; gap: .35rem; }
-  .song-text { flex: 1; min-width: 0; }
-  /* Cover image. The grey box shows while loading, or if the image is missing. */
-  .cover {
-    flex: none; width: 44px; height: 44px; border-radius: 6px; overflow: hidden;
-    background: var(--line); margin-right: .2rem;
-  }
-  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .star {
-    flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
-    background: none; color: var(--muted); font-size: 1.15rem; line-height: 1; cursor: pointer; opacity: .55;
-  }
-  .star:hover { opacity: 1; background: color-mix(in srgb, var(--muted) 15%, transparent); border: 0; }
-  .star.on { color: #f5b301; opacity: 1; }
-  .star.pop { animation: pop .25s ease-out; }
-  @keyframes pop { 50% { transform: scale(1.35); } }
-  tr.bm td { background: color-mix(in srgb, #f5b301 6%, transparent); }
-  .bm-info { color: var(--muted); font-size: .9rem; }
-  .bm-info[hidden] { display: none; }
-  .link-btn {
-    height: auto; padding: 0; border: 0; background: none; font-size: inherit;
-    color: var(--accent); text-decoration: underline; cursor: pointer;
-  }
-  .link-btn:hover { border: 0; }
-  .check .star-icon { color: #f5b301; }
+      /* Bookmarks */
+      .song-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .song-text {
+        flex: 1;
+        min-width: 0;
+      }
+      /* Cover image. The grey box shows while loading, or if the image is missing. */
+      .cover {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--line);
+        margin-right: 0.2rem;
+      }
+      .cover img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .star {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--muted);
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+        opacity: 0.55;
+      }
+      .star:hover {
+        opacity: 1;
+        background: color-mix(in srgb, var(--muted) 15%, transparent);
+        border: 0;
+      }
+      .star.on {
+        color: #f5b301;
+        opacity: 1;
+      }
+      .star.pop {
+        animation: pop 0.25s ease-out;
+      }
+      @keyframes pop {
+        50% {
+          transform: scale(1.35);
+        }
+      }
+      tr.bm td {
+        background: color-mix(in srgb, #f5b301 6%, transparent);
+      }
+      .bm-info {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .bm-info[hidden] {
+        display: none;
+      }
+      .link-btn {
+        height: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: inherit;
+        color: var(--accent);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .link-btn:hover {
+        border: 0;
+      }
+      .check .star-icon {
+        color: #f5b301;
+      }
 
-  /* Phones and narrow windows: each chart becomes a card */
-  @media (max-width: 860px) {
-    .wrap { padding: 0 .75rem .75rem; }
-    h1 { font-size: 1.2rem; }
-    header { padding: .75rem 0 .4rem; }
-    .filters { margin: 0 -.75rem .6rem; padding: .5rem .75rem; gap: .4rem; }
-    .ranges { width: 100%; }
-    .ranges > ui-popover { flex: 1; min-width: 0; }
-    .range-btn { width: 100%; min-width: 0; }
-    .other { min-width: 0; width: 100%; }
+      /* Phones and narrow windows: each chart becomes a card */
+      @media (max-width: 860px) {
+        .wrap {
+          padding: 0 0.75rem 0.75rem;
+        }
+        h1 {
+          font-size: 1.2rem;
+        }
+        header {
+          padding: 0.75rem 0 0.4rem;
+        }
+        .filters {
+          margin: 0 -0.75rem 0.6rem;
+          padding: 0.5rem 0.75rem;
+          gap: 0.4rem;
+        }
+        .ranges {
+          width: 100%;
+        }
+        .ranges > ui-popover {
+          flex: 1;
+          min-width: 0;
+        }
+        .range-btn {
+          width: 100%;
+          min-width: 0;
+        }
+        .other {
+          min-width: 0;
+          width: 100%;
+        }
 
-    .table-wrap { background: none; border: 0; }
-    thead { display: none; }
-    table, tbody { display: block; }
-    tbody tr {
-      /* Column gap > 2 × ring (3px each side), so neighbouring rings never touch */
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem .5rem;
-      grid-template-areas: "song song song song song" "l1 l2 l3 l4 l5";
-      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: .65rem; margin-bottom: .5rem;
-    }
-    tbody tr + tr td { border-top: 0; }
-    .cover { width: 52px; height: 52px; }
-    .song-wrap { align-items: flex-start; }
-    /* Star in the card's top-right corner; the category/CN block sits to its left */
-    tbody tr { position: relative; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-    td.bmc { position: absolute; top: .45rem; right: .4rem; }
-    .meta { margin-right: 1.9rem !important; }
-    tbody tr.bm { background: color-mix(in srgb, #f5b301 7%, var(--card)); border-color: color-mix(in srgb, #f5b301 35%, var(--line)); }
-    tr.bm td { background: none; }
-    td, td:first-child, td:last-child { padding: 0; }
-    td.song { grid-area: song; min-width: 0; }
-    /* Floats in the top-right corner, so the title can use all the space beside it */
-    .meta {
-      float: right; display: flex; flex-direction: column; align-items: flex-end;
-      margin: 0 0 .2rem .6rem; font-size: .75rem; color: var(--muted); text-align: right; line-height: 1.3;
-    }
-    td.cat, td.cn { display: none; }
-    td.empty-state { grid-column: 1 / -1; }
-    td.lv { width: auto; }
-    td.lv:nth-of-type(3) { grid-area: l1; } td.lv:nth-of-type(4) { grid-area: l2; }
-    td.lv:nth-of-type(5) { grid-area: l3; } td.lv:nth-of-type(6) { grid-area: l4; }
-    td.lv:nth-of-type(7) { grid-area: l5; }
-    td.lv::before {
-      content: attr(data-label); display: block; font-size: .65rem; font-weight: 700;
-      letter-spacing: .04em; color: var(--muted); margin-bottom: .15rem;
-    }
-    .pill { width: 100%; min-width: 0; padding: .3rem 0; font-size: 1rem; }
-  }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>maimai <span>DX</span> songs</h1>
-    <div id="status">Loading…</div>
-    <div class="bm-info" id="bmInfo" hidden>
-      <span class="star-icon" style="color:#f5b301">★</span> <span id="bmCount">0</span> bookmarked ·
-      <button class="link-btn" id="bmClear">Clear all</button>
+        .table-wrap {
+          background: none;
+          border: 0;
+        }
+        thead {
+          display: none;
+        }
+        table,
+        tbody {
+          display: block;
+        }
+        tbody tr {
+          /* Column gap > 2 × ring (3px each side), so neighbouring rings never touch */
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 0.45rem 0.5rem;
+          grid-template-areas: 'song song song song song' 'l1 l2 l3 l4 l5';
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          padding: 0.65rem;
+          margin-bottom: 0.5rem;
+        }
+        tbody tr + tr td {
+          border-top: 0;
+        }
+        .cover {
+          width: 52px;
+          height: 52px;
+        }
+        .song-wrap {
+          align-items: flex-start;
+        }
+        /* Star in the card's top-right corner; the category/CN block sits to its left */
+        tbody tr {
+          position: relative;
+          touch-action: manipulation;
+          -webkit-user-select: none;
+          user-select: none;
+        }
+        td.bmc {
+          position: absolute;
+          top: 0.45rem;
+          right: 0.4rem;
+        }
+        .meta {
+          margin-right: 1.9rem !important;
+        }
+        tbody tr.bm {
+          background: color-mix(in srgb, #f5b301 7%, var(--card));
+          border-color: color-mix(in srgb, #f5b301 35%, var(--line));
+        }
+        tr.bm td {
+          background: none;
+        }
+        td,
+        td:first-child,
+        td:last-child {
+          padding: 0;
+        }
+        td.song {
+          grid-area: song;
+          min-width: 0;
+        }
+        /* Floats in the top-right corner, so the title can use all the space beside it */
+        .meta {
+          float: right;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          margin: 0 0 0.2rem 0.6rem;
+          font-size: 0.75rem;
+          color: var(--muted);
+          text-align: right;
+          line-height: 1.3;
+        }
+        td.cat,
+        td.cn {
+          display: none;
+        }
+        td.empty-state {
+          grid-column: 1 / -1;
+        }
+        td.lv {
+          width: auto;
+        }
+        td.lv:nth-of-type(3) {
+          grid-area: l1;
+        }
+        td.lv:nth-of-type(4) {
+          grid-area: l2;
+        }
+        td.lv:nth-of-type(5) {
+          grid-area: l3;
+        }
+        td.lv:nth-of-type(6) {
+          grid-area: l4;
+        }
+        td.lv:nth-of-type(7) {
+          grid-area: l5;
+        }
+        td.lv::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 0.65rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          color: var(--muted);
+          margin-bottom: 0.15rem;
+        }
+        .pill {
+          width: 100%;
+          min-width: 0;
+          padding: 0.3rem 0;
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>maimai <span>DX</span> songs</h1>
+        <div id="status">Loading…</div>
+        <div class="bm-info" id="bmInfo" hidden>
+          <span class="star-icon" style="color: #f5b301">★</span>
+          <span id="bmCount">0</span> bookmarked ·
+          <button class="link-btn" id="bmClear">Clear all</button>
+        </div>
+      </header>
+
+      <div class="filters" id="filters">
+        <div class="ranges">
+          <ui-popover presentation="auto" id="range1"></ui-popover>
+          <ui-popover presentation="auto" id="range2"></ui-popover>
+        </div>
+        <div class="other">
+          <input
+            id="search"
+            type="search"
+            placeholder="Search songs"
+            aria-label="Search title, artist or reading"
+          />
+          <label class="check" title="Bookmarked only"
+            ><input id="bmOnly" type="checkbox" /> <span class="star-icon">★</span></label
+          >
+          <label class="check" title="On CN only"><input id="cnOnly" type="checkbox" /> CN</label>
+          <button id="reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col />
+            <col class="c-cat" />
+            <col class="c-lv" />
+            <col class="c-lv" />
+            <col class="c-lv" />
+            <col class="c-lv" />
+            <col class="c-lv" />
+            <col class="c-cn" />
+            <col class="c-bm" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Song</th>
+              <th>Category</th>
+              <th class="lv basic">Bas</th>
+              <th class="lv advanced">Adv</th>
+              <th class="lv expert">Exp</th>
+              <th class="lv master">Mas</th>
+              <th class="lv remaster">Re:M</th>
+              <th class="cn">CN</th>
+              <th class="bmc"><span class="sr-only">Bookmark</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
     </div>
-  </header>
 
-  <div class="filters" id="filters">
-    <div class="ranges">
-      <ui-popover presentation="auto" id="range1"></ui-popover>
-      <ui-popover presentation="auto" id="range2"></ui-popover>
-    </div>
-    <div class="other">
-      <input id="search" type="search" placeholder="Search songs" aria-label="Search title, artist or reading">
-      <label class="check" title="Bookmarked only"><input id="bmOnly" type="checkbox"> <span class="star-icon">★</span></label>
-      <label class="check" title="On CN only"><input id="cnOnly" type="checkbox"> CN</label>
-      <button id="reset">Reset</button>
-    </div>
-  </div>
+    <script type="module">
+      import { bindScrollPicker } from 'https://ui-sdk.dev/web@0.1.0-beta.26/core.js';
 
-  <div class="table-wrap">
-    <table>
-      <colgroup>
-        <col><col class="c-cat">
-        <col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-lv"><col class="c-cn"><col class="c-bm">
-      </colgroup>
-      <thead><tr>
-        <th>Song</th><th>Category</th>
-        <th class="lv basic">Bas</th><th class="lv advanced">Adv</th><th class="lv expert">Exp</th>
-        <th class="lv master">Mas</th><th class="lv remaster">Re:M</th><th class="cn">CN</th><th class="bmc"><span class="sr-only">Bookmark</span></th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
-</div>
+      // Column order in the table: id, short label, level suffix in SEGA's file.
+      const DIFFS = [
+        ['basic', 'BAS', 'bas'],
+        ['advanced', 'ADV', 'adv'],
+        ['expert', 'EXP', 'exp'],
+        ['master', 'MAS', 'mas'],
+        ['remaster', 'RE:M', 'remas'],
+      ];
+      // Sort priority: master, re:master, expert, advanced, basic (highest first).
+      const SORT_ORDER = ['master', 'remaster', 'expert', 'advanced', 'basic'];
+      // SEGA's key prefix -> chart type shown, and diving-fish's name for it.
+      const CHART_TYPES = [
+        ['dx_lev_', 'DX', 'DX'],
+        ['lev_', 'STD', 'SD'],
+      ];
+      // SEGA category -> [full name for the table, short name for the cards].
+      const CATEGORIES = {
+        'POPS＆アニメ': ['POPS & ANIME', 'POPS/Anime'],
+        'niconico＆ボーカロイド': ['niconico & VOCALOID', 'niconico'],
+        東方Project: ['東方Project', '東方'],
+        'ゲーム＆バラエティ': ['GAME & VARIETY', 'Game/Variety'],
+        maimai: ['maimai', 'maimai'],
+        'オンゲキ＆CHUNITHM': ['ONGEKI & CHUNITHM', 'Ongeki/Chuni'],
+      };
+      const UTAGE = '宴会場';
+      // Cover images are loaded from SEGA's maimai DX NET site, not stored in this repo.
+      // (maimai.sega.jp/storage/DX_jacket/ is missing about half of them.)
+      const JACKET_URL = 'https://maimaidx.jp/maimai-mobile/img/Music/';
 
-<script type="module">
-import { bindScrollPicker } from "https://ui-sdk.dev/web@0.1.0-beta.26/core.js";
+      // "13" -> 13, "13+" -> 13.6. Blank or unknown -> null.
+      function levelValue(level) {
+        const m = /^(\d+)(\+?)$/.exec(level || '');
+        return m ? Number(m[1]) + (m[2] ? 0.6 : 0) : null;
+      }
+      const key = (t) => t.normalize('NFKC').trim().toLowerCase();
 
-// Column order in the table: id, short label, level suffix in SEGA's file.
-const DIFFS = [
-  ["basic", "BAS", "bas"], ["advanced", "ADV", "adv"], ["expert", "EXP", "exp"],
-  ["master", "MAS", "mas"], ["remaster", "RE:M", "remas"],
-];
-// Sort priority: master, re:master, expert, advanced, basic (highest first).
-const SORT_ORDER = ["master", "remaster", "expert", "advanced", "basic"];
-// SEGA's key prefix -> chart type shown, and diving-fish's name for it.
-const CHART_TYPES = [["dx_lev_", "DX", "DX"], ["lev_", "STD", "SD"]];
-// SEGA category -> [full name for the table, short name for the cards].
-const CATEGORIES = {
-  "POPS＆アニメ": ["POPS & ANIME", "POPS/Anime"],
-  "niconico＆ボーカロイド": ["niconico & VOCALOID", "niconico"],
-  "東方Project": ["東方Project", "東方"],
-  "ゲーム＆バラエティ": ["GAME & VARIETY", "Game/Variety"],
-  "maimai": ["maimai", "maimai"],
-  "オンゲキ＆CHUNITHM": ["ONGEKI & CHUNITHM", "Ongeki/Chuni"],
-};
-const UTAGE = "宴会場";
-// Cover images are loaded from SEGA's maimai DX NET site, not stored in this repo.
-// (maimai.sega.jp/storage/DX_jacket/ is missing about half of them.)
-const JACKET_URL = "https://maimaidx.jp/maimai-mobile/img/Music/";
+      // Romaji search. SEGA's sort readings use only the 46 plain katakana: no voicing
+      // marks (ド→ト), no small kana (ッ→ツ, ャ→ヤ) and no ー (ドーナツ→トオナツ). So both
+      // the query and the reading are reduced to one loose spelling before comparing.
+      const KANA = {
+        ア: 'a',
+        イ: 'i',
+        ウ: 'u',
+        エ: 'e',
+        オ: 'o',
+        カ: 'ka',
+        キ: 'ki',
+        ク: 'ku',
+        ケ: 'ke',
+        コ: 'ko',
+        サ: 'sa',
+        シ: 'shi',
+        ス: 'su',
+        セ: 'se',
+        ソ: 'so',
+        タ: 'ta',
+        チ: 'chi',
+        ツ: 'tsu',
+        テ: 'te',
+        ト: 'to',
+        ナ: 'na',
+        ニ: 'ni',
+        ヌ: 'nu',
+        ネ: 'ne',
+        ノ: 'no',
+        ハ: 'ha',
+        ヒ: 'hi',
+        フ: 'fu',
+        ヘ: 'he',
+        ホ: 'ho',
+        マ: 'ma',
+        ミ: 'mi',
+        ム: 'mu',
+        メ: 'me',
+        モ: 'mo',
+        ヤ: 'ya',
+        ユ: 'yu',
+        ヨ: 'yo',
+        ラ: 'ra',
+        リ: 'ri',
+        ル: 'ru',
+        レ: 're',
+        ロ: 'ro',
+        ワ: 'wa',
+        ヰ: 'i',
+        ヱ: 'e',
+        ヲ: 'wo',
+        ン: 'n',
+        ガ: 'ga',
+        ギ: 'gi',
+        グ: 'gu',
+        ゲ: 'ge',
+        ゴ: 'go',
+        ザ: 'za',
+        ジ: 'ji',
+        ズ: 'zu',
+        ゼ: 'ze',
+        ゾ: 'zo',
+        ダ: 'da',
+        ヂ: 'ji',
+        ヅ: 'zu',
+        デ: 'de',
+        ド: 'do',
+        バ: 'ba',
+        ビ: 'bi',
+        ブ: 'bu',
+        ベ: 'be',
+        ボ: 'bo',
+        パ: 'pa',
+        ピ: 'pi',
+        プ: 'pu',
+        ペ: 'pe',
+        ポ: 'po',
+        ヴ: 'vu',
+        ァ: 'a',
+        ィ: 'i',
+        ゥ: 'u',
+        ェ: 'e',
+        ォ: 'o',
+        ャ: 'ya',
+        ュ: 'yu',
+        ョ: 'yo',
+        ッ: 'tsu',
+        ヮ: 'wa',
+      };
+      function kanaToRomaji(text) {
+        let out = '';
+        for (const ch of text.normalize('NFKC')) {
+          const code = ch.codePointAt(0);
+          const kata = code >= 0x3041 && code <= 0x3096 ? String.fromCodePoint(code + 0x60) : ch; // hiragana → katakana
+          if (kata === 'ー') out += out.match(/[aeiou]$/)?.[0] ?? '';
+          else out += KANA[kata] ?? kata;
+        }
+        return out;
+      }
+      // dropSmallTsu: also treat ツ before a consonant as a small ッ (ケツト = ketto).
+      function looseRomaji(text, dropSmallTsu = false) {
+        let s = text
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+          .replace(/m(?=[bmp])/g, 'n')
+          .replace(/tch/g, 'tty')
+          .replace(/shi/g, 'si')
+          .replace(/sh/g, 'sy')
+          .replace(/chi/g, 'ti')
+          .replace(/ch/g, 'ty')
+          .replace(/tsu/g, 'tu')
+          .replace(/ji/g, 'zi')
+          .replace(/j/g, 'zy')
+          .replace(/dzu|du/g, 'zu')
+          .replace(/di/g, 'zi')
+          .replace(/wo/g, 'o')
+          .replace(/w(?=[ie])/g, 'u')
+          .replace(/fu/g, 'hu')
+          .replace(/hu(?=[aeio])/g, 'h')
+          .replace(/f/g, 'h')
+          .replace(/v/g, 'b')
+          .replace(/l/g, 'r')
+          .replace(/[cq]/g, 'k')
+          .replace(/([^aeiou])iy/g, '$1y')
+          .replace(/([^aeiou])ie/g, '$1ye') // シヤ = sya = sha, シエ = sye = je
+          .replace(/g/g, 'k')
+          .replace(/z/g, 's')
+          .replace(/d/g, 't')
+          .replace(/[bp]/g, 'h'); // no voicing marks
+        if (dropSmallTsu) s = s.replace(/tu(?=[ksth])/g, ''); // っ only comes before k, s, t, p (p → h above)
+        return s
+          .replace(/(.)\1+/g, '$1')
+          .replace(/ou/g, 'o')
+          .replace(/ei/g, 'e'); // long vowels, double consonants
+      }
+      // Only for queries in romaji or kana; anything with kanji is left to the plain search.
+      const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s'’-]+$/iu;
+      function romajiQuery(query) {
+        return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : '';
+      }
 
-// "13" -> 13, "13+" -> 13.6. Blank or unknown -> null.
-function levelValue(level) {
-  const m = /^(\d+)(\+?)$/.exec(level || "");
-  return m ? Number(m[1]) + (m[2] ? 0.6 : 0) : null;
-}
-const key = t => t.normalize("NFKC").trim().toLowerCase();
+      // Level choices for the range menus: 1, 1+, ... 15.
+      const LEVELS = [];
+      for (let n = 1; n <= 15; n++) {
+        LEVELS.push(String(n));
+        if (n < 15) LEVELS.push(n + '+');
+      }
+      const LOWEST = levelValue(LEVELS[0]),
+        HIGHEST = levelValue(LEVELS[LEVELS.length - 1]);
 
-// Romaji search. SEGA's sort readings use only the 46 plain katakana: no voicing
-// marks (ド→ト), no small kana (ッ→ツ, ャ→ヤ) and no ー (ドーナツ→トオナツ). So both
-// the query and the reading are reduced to one loose spelling before comparing.
-const KANA = {
-  ア:"a",イ:"i",ウ:"u",エ:"e",オ:"o",カ:"ka",キ:"ki",ク:"ku",ケ:"ke",コ:"ko",サ:"sa",シ:"shi",ス:"su",セ:"se",ソ:"so",
-  タ:"ta",チ:"chi",ツ:"tsu",テ:"te",ト:"to",ナ:"na",ニ:"ni",ヌ:"nu",ネ:"ne",ノ:"no",ハ:"ha",ヒ:"hi",フ:"fu",ヘ:"he",ホ:"ho",
-  マ:"ma",ミ:"mi",ム:"mu",メ:"me",モ:"mo",ヤ:"ya",ユ:"yu",ヨ:"yo",ラ:"ra",リ:"ri",ル:"ru",レ:"re",ロ:"ro",ワ:"wa",ヰ:"i",ヱ:"e",ヲ:"wo",ン:"n",
-  ガ:"ga",ギ:"gi",グ:"gu",ゲ:"ge",ゴ:"go",ザ:"za",ジ:"ji",ズ:"zu",ゼ:"ze",ゾ:"zo",ダ:"da",ヂ:"ji",ヅ:"zu",デ:"de",ド:"do",
-  バ:"ba",ビ:"bi",ブ:"bu",ベ:"be",ボ:"bo",パ:"pa",ピ:"pi",プ:"pu",ペ:"pe",ポ:"po",ヴ:"vu",
-  ァ:"a",ィ:"i",ゥ:"u",ェ:"e",ォ:"o",ャ:"ya",ュ:"yu",ョ:"yo",ッ:"tsu",ヮ:"wa",
-};
-function kanaToRomaji(text) {
-  let out = "";
-  for (const ch of text.normalize("NFKC")) {
-    const code = ch.codePointAt(0);
-    const kata = code >= 0x3041 && code <= 0x3096 ? String.fromCodePoint(code + 0x60) : ch; // hiragana → katakana
-    if (kata === "ー") out += out.match(/[aeiou]$/)?.[0] ?? "";
-    else out += KANA[kata] ?? kata;
-  }
-  return out;
-}
-// dropSmallTsu: also treat ツ before a consonant as a small ッ (ケツト = ketto).
-function looseRomaji(text, dropSmallTsu = false) {
-  let s = text.toLowerCase().replace(/[^a-z0-9]/g, "")
-    .replace(/m(?=[bmp])/g, "n").replace(/tch/g, "tty")
-    .replace(/shi/g, "si").replace(/sh/g, "sy").replace(/chi/g, "ti").replace(/ch/g, "ty").replace(/tsu/g, "tu")
-    .replace(/ji/g, "zi").replace(/j/g, "zy").replace(/dzu|du/g, "zu").replace(/di/g, "zi")
-    .replace(/wo/g, "o").replace(/w(?=[ie])/g, "u")
-    .replace(/fu/g, "hu").replace(/hu(?=[aeio])/g, "h").replace(/f/g, "h")
-    .replace(/v/g, "b").replace(/l/g, "r").replace(/[cq]/g, "k")
-    .replace(/([^aeiou])iy/g, "$1y").replace(/([^aeiou])ie/g, "$1ye") // シヤ = sya = sha, シエ = sye = je
-    .replace(/g/g, "k").replace(/z/g, "s").replace(/d/g, "t").replace(/[bp]/g, "h"); // no voicing marks
-  if (dropSmallTsu) s = s.replace(/tu(?=[ksth])/g, ""); // っ only comes before k, s, t, p (p → h above)
-  return s.replace(/(.)\1+/g, "$1").replace(/ou/g, "o").replace(/ei/g, "e"); // long vowels, double consonants
-}
-// Only for queries in romaji or kana; anything with kanji is left to the plain search.
-const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s'’-]+$/iu;
-function romajiQuery(query) {
-  return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : "";
-}
+      // Each range is a ui-sdk Popover holding two wheels (From and To): ui-sdk Listboxes
+      // that bindScrollPicker turns into wheels. Wheel values are level values as strings.
+      const WHEEL_VALUES = [...LEVELS].reverse().map((l) => String(levelValue(l))); // highest first
+      const LEVEL_LABEL = Object.fromEntries(LEVELS.map((l) => [String(levelValue(l)), l]));
+      const RANGE_IDS = ['range1', 'range2'];
+      const ENDS = [
+        ['min', 'From'],
+        ['max', 'To'],
+      ];
+      const fullRange = () => ({ min: String(LOWEST), max: String(HIGHEST) });
+      const ranges = { range1: fullRange(), range2: fullRange() };
 
-// Level choices for the range menus: 1, 1+, ... 15.
-const LEVELS = [];
-for (let n = 1; n <= 15; n++) { LEVELS.push(String(n)); if (n < 15) LEVELS.push(n + "+"); }
-const LOWEST = levelValue(LEVELS[0]), HIGHEST = levelValue(LEVELS[LEVELS.length - 1]);
+      // Remember the level selections in localStorage: [range1 min, max, range2 min, max].
+      const RANGES_KEY = 'maimai-songs:ranges';
+      function saveRanges() {
+        const values = RANGE_IDS.flatMap((id) => [ranges[id].min, ranges[id].max]);
+        try {
+          localStorage.setItem(RANGES_KEY, JSON.stringify(values));
+        } catch {
+          /* storage blocked */
+        }
+      }
+      (function restoreRanges() {
+        let values;
+        try {
+          values = JSON.parse(localStorage.getItem(RANGES_KEY));
+        } catch {
+          return;
+        }
+        if (!Array.isArray(values)) return;
+        RANGE_IDS.forEach((id, i) =>
+          ENDS.forEach(([end], j) => {
+            const value = values[i * 2 + j];
+            if (WHEEL_VALUES.includes(value)) ranges[id][end] = value;
+          }),
+        );
+      })();
 
-// Each range is a ui-sdk Popover holding two wheels (From and To): ui-sdk Listboxes
-// that bindScrollPicker turns into wheels. Wheel values are level values as strings.
-const WHEEL_VALUES = [...LEVELS].reverse().map(l => String(levelValue(l))); // highest first
-const LEVEL_LABEL = Object.fromEntries(LEVELS.map(l => [String(levelValue(l)), l]));
-const RANGE_IDS = ["range1", "range2"];
-const ENDS = [["min", "From"], ["max", "To"]];
-const fullRange = () => ({ min: String(LOWEST), max: String(HIGHEST) });
-const ranges = { range1: fullRange(), range2: fullRange() };
-
-// Remember the level selections in localStorage: [range1 min, max, range2 min, max].
-const RANGES_KEY = "maimai-songs:ranges";
-function saveRanges() {
-  const values = RANGE_IDS.flatMap(id => [ranges[id].min, ranges[id].max]);
-  try { localStorage.setItem(RANGES_KEY, JSON.stringify(values)); } catch { /* storage blocked */ }
-}
-(function restoreRanges() {
-  let values;
-  try { values = JSON.parse(localStorage.getItem(RANGES_KEY)); } catch { return; }
-  if (!Array.isArray(values)) return;
-  RANGE_IDS.forEach((id, i) => ENDS.forEach(([end], j) => {
-    const value = values[i * 2 + j];
-    if (WHEEL_VALUES.includes(value)) ranges[id][end] = value;
-  }));
-})();
-
-function buildRange(id, n) {
-  const wheel = (end, label) => `
+      function buildRange(id, n) {
+        const wheel = (end, label) => `
     <div>
       <div class="wheel-label" id="${id}-${end}-label">${label}</div>
       <div class="wheel-box">
         <ui-listbox class="wheel" data-range="${id}" data-end="${end}" aria-labelledby="${id}-${end}-label">
-          ${WHEEL_VALUES.map(v => `<ui-listbox-item value="${v}">${LEVEL_LABEL[v]}</ui-listbox-item>`).join("")}
+          ${WHEEL_VALUES.map((v) => `<ui-listbox-item value="${v}">${LEVEL_LABEL[v]}</ui-listbox-item>`).join('')}
         </ui-listbox>
       </div>
     </div>`;
-  document.getElementById(id).innerHTML = `
+        document.getElementById(id).innerHTML = `
     <ui-popover-trigger>
       <button class="range-btn" aria-label="Range ${n} levels">
         <span class="dot" style="background:var(--r${n})"></span><span class="range-label"></span>
@@ -407,293 +1034,370 @@ function buildRange(id, n) {
     </ui-popover-trigger>
     <ui-popover-content class="range-panel">
       <ui-popover-title>Range ${n}</ui-popover-title>
-      <div class="wheels">${ENDS.map(([end, label]) => wheel(end, label)).join("")}</div>
+      <div class="wheels">${ENDS.map(([end, label]) => wheel(end, label)).join('')}</div>
       <div class="pop-actions">
         <button class="range-clear" data-range="${id}">Any level</button>
         <ui-popover-close><button data-variant="solid">Done</button></ui-popover-close>
       </div>
     </ui-popover-content>`;
-}
-RANGE_IDS.forEach((id, i) => buildRange(id, i + 1));
-
-const wheelFor = (id, end) => document.querySelector(`.wheel[data-range="${id}"][data-end="${end}"]`);
-
-function showRange(id) {
-  const range = readRange(id);
-  const button = document.querySelector(`#${id} .range-btn`);
-  let text = "Any level";
-  if (range) {
-    const [from, to] = [LEVEL_LABEL[String(range.min)], LEVEL_LABEL[String(range.max)]];
-    text = from === to ? from : `${from} – ${to}`;
-  }
-  button.querySelector(".range-label").textContent = text;
-  button.classList.toggle("off", !range);
-}
-
-// The single place a range end changes: from a wheel, a button or a reset.
-function setRangeEnd(id, end, value) {
-  const wheel = wheelFor(id, end);
-  if (wheel && wheel.value !== value) wheel.value = value; // the wheel glides to it
-  if (ranges[id][end] === value) return;
-  ranges[id][end] = value;
-  showRange(id);
-  saveRanges();
-  scheduleRender();
-}
-function resetRanges(ids = RANGE_IDS) {
-  for (const id of ids) for (const [end] of ENDS) setRangeEnd(id, end, fullRange()[end]);
-}
-
-// Re-rendering ~1,600 rows on every wheel tick is wasteful: at most every 50ms.
-let renderPending = 0;
-function scheduleRender() {
-  if (!renderPending) renderPending = setTimeout(() => { renderPending = 0; render(); }, 50);
-}
-
-RANGE_IDS.forEach(showRange);
-customElements.whenDefined("ui-listbox").then(() => {
-  for (const wheel of document.querySelectorAll(".wheel")) {
-    const { range: id, end } = wheel.dataset;
-    wheel.keepInView = false; // bindScrollPicker does the scrolling
-    wheel.value = ranges[id][end];
-    // Clicks and keys select through the listbox; scrolling and dragging through the picker.
-    wheel.addEventListener("valuechange", event => {
-      if (event.detail.value != null) setRangeEnd(id, end, event.detail.value);
-    });
-    bindScrollPicker(wheel, { onSelect: index => setRangeEnd(id, end, WHEEL_VALUES[index]) });
-  }
-});
-document.querySelector(".ranges").addEventListener("click", event => {
-  const clear = event.target.closest(".range-clear");
-  if (clear) resetRanges([clear.dataset.range]);
-});
-
-// A range left at the full span (1–15) is off.
-function readRange(id) {
-  let min = Number(ranges[id].min), max = Number(ranges[id].max);
-  if (min > max) [min, max] = [max, min];
-  return min === LOWEST && max === HIGHEST ? null : { min, max };
-}
-
-// The difficulties of a chart row that are inside a range.
-function hits(row, range) {
-  if (!range) return null;
-  return DIFFS.map(d => d[0]).filter(d =>
-    row.values[d] !== null && row.values[d] >= range.min && row.values[d] <= range.max);
-}
-
-let ROWS = [];
-let DATA_DATE = null;
-
-// Load a cover only when its row is within 600px of the screen,
-// so the page does not download ~1,600 images at once.
-const coverObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    const img = entry.target;
-    img.src = img.dataset.src;
-    img.removeAttribute("data-src");
-    coverObserver.unobserve(img);
-  }
-}, { rootMargin: "600px 0px" });
-
-// Bookmarks are saved per chart (title + artist + DX/STD) in localStorage.
-const BM_KEY = "maimai-songs:bookmarks";
-let bookmarks = new Set();
-try { bookmarks = new Set(JSON.parse(localStorage.getItem(BM_KEY)) || []); } catch { /* bad or no data */ }
-function saveBookmarks() {
-  try { localStorage.setItem(BM_KEY, JSON.stringify([...bookmarks])); } catch { /* storage blocked */ }
-  showBookmarkCount();
-}
-function showBookmarkCount() {
-  document.getElementById("bmCount").textContent = bookmarks.size;
-  document.getElementById("bmInfo").hidden = bookmarks.size === 0;
-}
-
-function render() {
-  const r1 = readRange("range1"), r2 = readRange("range2");
-  const search = key(document.getElementById("search").value);
-  const romaji = search.length >= 2 ? romajiQuery(search) : "";
-  const cnOnly = document.getElementById("cnOnly").checked;
-  const bmOnly = document.getElementById("bmOnly").checked;
-  const html = [];
-  for (const row of ROWS) {
-    const marked = bookmarks.has(row.id);
-    if (bmOnly && !marked) continue;
-    if (cnOnly && !row.cn) continue;
-    if (search && !row.search.includes(search) && !(romaji && row.romaji.includes(romaji))) continue;
-    const h1 = hits(row, r1), h2 = hits(row, r2);
-    if (h1 && !h1.length) continue;
-    if (h2 && !h2.length) continue;
-    // Both ranges on: they must be met by two different difficulties.
-    if (h1 && h2 && !h1.some(a => h2.some(b => a !== b))) continue;
-
-    const levels = DIFFS.map(([d, label]) => {
-      const in1 = h1 && h1.includes(d), in2 = h2 && h2.includes(d);
-      const level = row.levels[d];
-      const cls = ["pill", d, level ? "" : "empty", in1 || in2 ? "hit" : "", in1 ? "hit1" : "", in2 ? "hit2" : ""].join(" ");
-      return `<td class="lv" data-label="${label}"><span class="${cls}">${level ? esc(level) : "–"}</span></td>`;
-    }).join("");
-    const type = `<span class="tag ${row.type}">${row.type}</span>`;
-    const cnMark = row.cn ? `<span class="cn-yes">✓</span>` : `<span class="cn-no">✗</span>`;
-    const cnText = row.cn ? `<span class="cn-yes">CN ✓</span>` : `<span class="cn-no">CN ✗</span>`;
-    const star = `<button class="star${marked ? " on" : ""}" data-id="${esc(row.id)}" aria-pressed="${marked}" ` +
-      `title="${marked ? "Remove bookmark" : "Bookmark"}">${marked ? "★" : "☆"}</button>`;
-    html.push(`<tr class="${marked ? "bm" : ""}">
-      <td class="song"><div class="song-wrap"><span class="cover">${row.image
-        // No src yet: coverObserver sets it when the row comes near the screen.
-        ? `<img decoding="async" width="52" height="52" alt="" data-src="${JACKET_URL}${encodeURIComponent(row.image)}">`
-        : ""}</span><div class="song-text">` +
-      `<div class="meta"><span>${esc(row.categoryShort)}</span>${cnText}</div>` +
-      `${row.kana ? `<div class="kana">${esc(row.kana)}</div>` : ""}` +
-      `<div class="title">${esc(row.title)}${type}</div><div class="artist">${esc(row.artist)}</div></div></div></td>
-      <td class="cat">${esc(row.category)}</td>${levels}<td class="cn">${cnMark}</td><td class="bmc">${star}</td></tr>`);
-  }
-  document.getElementById("rows").innerHTML = html.length ? html.join("")
-    : `<tr><td class="empty-state" colspan="9">${bmOnly && !bookmarks.size
-        ? "No bookmarks yet. Tap ☆ next to a song to bookmark it." : "No charts match these filters."}</td></tr>`;
-  coverObserver.disconnect();
-  document.querySelectorAll(".cover img[data-src]").forEach(img => coverObserver.observe(img));
-  document.getElementById("status").textContent =
-    `${html.length} of ${ROWS.length} charts` +
-    (DATA_DATE ? ` · data updated ${DATA_DATE.toLocaleDateString()}` : "");
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-}
-
-async function load() {
-  const get = async url => {
-    const res = await fetch(url, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`${url}: ${res.status} ${res.statusText}`);
-    const modified = res.headers.get("Last-Modified");
-    if (modified && url.includes("sega")) DATA_DATE = new Date(modified);
-    return res.json();
-  };
-  let songs, cnList;
-  try {
-    // Relative paths, so the page also works from a GitHub Pages project URL.
-    [songs, cnList] = await Promise.all([get("data/sega.json"), get("data/cn.json")]);
-  } catch (error) {
-    document.getElementById("status").textContent = "Could not load the data: " + error.message;
-    return;
-  }
-  const cn = new Set(cnList.map(s => key(s.title) + "\t" + s.type));
-  for (const song of songs) {
-    if (song.catcode === UTAGE) continue;
-    const [category, categoryShort] = CATEGORIES[song.catcode] || [song.catcode, song.catcode];
-    // SEGA's sort reading. Only show it when it is more than the title in capitals
-    // without spaces and symbols (e.g. "[X]" -> "INFINITY", "系ぎて" -> "ツナキテ").
-    const kana = song.title_kana || "";
-    const plain = song.title.normalize("NFKC").toUpperCase().replace(/[^\p{L}\p{N}]/gu, "");
-    const showKana = kana && kana !== plain ? kana : "";
-    for (const [prefix, type, cnType] of CHART_TYPES) {
-      if (!((prefix + "mas") in song)) continue;
-      const levels = {}, values = {};
-      for (const [d, , suffix] of DIFFS) {
-        levels[d] = song[prefix + suffix] || "";
-        values[d] = levelValue(levels[d]);
       }
-      ROWS.push({
-        id: [song.title, song.artist, type].join("\t"),
-        image: song.image_url || "",
-        title: song.title, artist: song.artist, type, levels, values, category, categoryShort,
-        kana: showKana,
-        cn: cn.has(key(song.title) + "\t" + cnType),
-        search: key(song.title + " " + song.artist + " " + kana),
-        romaji: [true, false].map(drop => looseRomaji(kanaToRomaji(kana), drop)).join("|"),
+      RANGE_IDS.forEach((id, i) => buildRange(id, i + 1));
+
+      const wheelFor = (id, end) =>
+        document.querySelector(`.wheel[data-range="${id}"][data-end="${end}"]`);
+
+      function showRange(id) {
+        const range = readRange(id);
+        const button = document.querySelector(`#${id} .range-btn`);
+        let text = 'Any level';
+        if (range) {
+          const [from, to] = [LEVEL_LABEL[String(range.min)], LEVEL_LABEL[String(range.max)]];
+          text = from === to ? from : `${from} 〜 ${to}`;
+        }
+        button.querySelector('.range-label').textContent = text;
+        button.classList.toggle('off', !range);
+      }
+
+      // The single place a range end changes: from a wheel, a button or a reset.
+      // From must stay ≤ To: moving one past the other pushes the other along.
+      function setRangeEnd(id, end, value) {
+        const wheel = wheelFor(id, end);
+        if (wheel && wheel.value !== value) wheel.value = value; // the wheel glides to it
+        if (ranges[id][end] === value) return;
+        ranges[id][end] = value;
+        const { min, max } = ranges[id];
+        if (Number(min) > Number(max)) setRangeEnd(id, end === 'min' ? 'max' : 'min', value);
+        showRange(id);
+        saveRanges();
+        scheduleRender();
+      }
+      function resetRanges(ids = RANGE_IDS) {
+        for (const id of ids) for (const [end] of ENDS) setRangeEnd(id, end, fullRange()[end]);
+      }
+
+      // Re-rendering ~1,600 rows on every wheel tick is wasteful: at most every 50ms.
+      let renderPending = 0;
+      function scheduleRender() {
+        if (!renderPending)
+          renderPending = setTimeout(() => {
+            renderPending = 0;
+            render();
+          }, 50);
+      }
+
+      RANGE_IDS.forEach(showRange);
+      customElements.whenDefined('ui-listbox').then(() => {
+        for (const wheel of document.querySelectorAll('.wheel')) {
+          const { range: id, end } = wheel.dataset;
+          wheel.keepInView = false; // bindScrollPicker does the scrolling
+          wheel.value = ranges[id][end];
+          // Clicks and keys select through the listbox; scrolling and dragging through the picker.
+          wheel.addEventListener('valuechange', (event) => {
+            if (event.detail.value != null) setRangeEnd(id, end, event.detail.value);
+          });
+          bindScrollPicker(wheel, {
+            onSelect: (index) => setRangeEnd(id, end, WHEEL_VALUES[index]),
+          });
+        }
       });
-    }
-  }
-  const sortValue = v => v === null ? -1 : v;
-  ROWS.sort((a, b) => {
-    for (const d of SORT_ORDER) {
-      const diff = sortValue(b.values[d]) - sortValue(a.values[d]);
-      if (diff) return diff;
-    }
-    return 0;
-  });
-  render();
-}
+      document.querySelector('.ranges').addEventListener('click', (event) => {
+        const clear = event.target.closest('.range-clear');
+        if (clear) resetRanges([clear.dataset.range]);
+      });
 
-// Keep the table header just below the sticky filter bar.
-const filters = document.getElementById("filters");
-new ResizeObserver(() => {
-  document.documentElement.style.setProperty("--filters-h", filters.offsetHeight + "px");
-}).observe(filters);
+      // A range left at the full span (1–15) is off.
+      function readRange(id) {
+        let min = Number(ranges[id].min),
+          max = Number(ranges[id].max);
+        if (min > max) [min, max] = [max, min];
+        return min === LOWEST && max === HIGHEST ? null : { min, max };
+      }
 
-filters.addEventListener("input", event => {
-  if (event.target.matches("#search, #cnOnly, #bmOnly")) render();
-});
-document.getElementById("reset").addEventListener("click", () => {
-  resetRanges();
-  document.getElementById("search").value = "";
-  document.getElementById("cnOnly").checked = false;
-  document.getElementById("bmOnly").checked = false;
-  render();
-});
+      // The difficulties of a chart row that are inside a range.
+      function hits(row, range) {
+        if (!range) return null;
+        return DIFFS.map((d) => d[0]).filter(
+          (d) => row.values[d] !== null && row.values[d] >= range.min && row.values[d] <= range.max,
+        );
+      }
 
-// A cover that fails to load is hidden, so only the grey box shows.
-// (Error events do not bubble, so listen in the capture phase.)
-document.getElementById("rows").addEventListener("error", event => {
-  if (event.target.matches(".cover img")) event.target.style.visibility = "hidden";
-}, true);
+      let ROWS = [];
+      let DATA_DATE = null;
 
-// Star buttons toggle a bookmark. In card view, a double tap anywhere on a card does too.
-// (Phones do not reliably send "dblclick" for a double tap, so time the taps here.)
-const cardView = matchMedia("(max-width: 860px)");
-let lastTap = { row: null, time: 0 };
-document.getElementById("rows").addEventListener("click", event => {
-  const button = event.target.closest(".star");
-  if (button) return toggleBookmark(button);
-  if (!cardView.matches) return;
-  const row = event.target.closest("tr");
-  const star = row && row.querySelector(".star");
-  if (!star) return;
-  const now = Date.now();
-  if (lastTap.row === row && now - lastTap.time < 350) {
-    lastTap = { row: null, time: 0 };
-    toggleBookmark(star);
-  } else {
-    lastTap = { row, time: now };
-  }
-});
+      // Load a cover only when its row is within 600px of the screen,
+      // so the page does not download ~1,600 images at once.
+      const coverObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const img = entry.target;
+            img.src = img.dataset.src;
+            img.removeAttribute('data-src');
+            coverObserver.unobserve(img);
+          }
+        },
+        { rootMargin: '600px 0px' },
+      );
 
-function toggleBookmark(button) {
-  const id = button.dataset.id;
-  const marked = !bookmarks.has(id);
-  if (marked) bookmarks.add(id); else bookmarks.delete(id);
-  saveBookmarks();
-  if (document.getElementById("bmOnly").checked) return render(); // the row may need to disappear
-  // Update just this row, so the page does not jump.
-  button.classList.toggle("on", marked);
-  button.textContent = marked ? "★" : "☆";
-  button.title = marked ? "Remove bookmark" : "Bookmark";
-  button.setAttribute("aria-pressed", marked);
-  button.closest("tr").classList.toggle("bm", marked);
-  button.classList.remove("pop");
-  void button.offsetWidth; // restart the animation
-  button.classList.add("pop");
-}
+      // Bookmarks are saved per chart (title + artist + DX/STD) in localStorage.
+      const BM_KEY = 'maimai-songs:bookmarks';
+      let bookmarks = new Set();
+      try {
+        bookmarks = new Set(JSON.parse(localStorage.getItem(BM_KEY)) || []);
+      } catch {
+        /* bad or no data */
+      }
+      function saveBookmarks() {
+        try {
+          localStorage.setItem(BM_KEY, JSON.stringify([...bookmarks]));
+        } catch {
+          /* storage blocked */
+        }
+        showBookmarkCount();
+      }
+      function showBookmarkCount() {
+        document.getElementById('bmCount').textContent = bookmarks.size;
+        document.getElementById('bmInfo').hidden = bookmarks.size === 0;
+      }
 
-document.getElementById("bmClear").addEventListener("click", () => {
-  if (!confirm(`Remove all ${bookmarks.size} bookmarks?`)) return;
-  bookmarks.clear();
-  saveBookmarks();
-  render();
-});
+      function render() {
+        const r1 = readRange('range1'),
+          r2 = readRange('range2');
+        const search = key(document.getElementById('search').value);
+        const romaji = search.length >= 2 ? romajiQuery(search) : '';
+        const cnOnly = document.getElementById('cnOnly').checked;
+        const bmOnly = document.getElementById('bmOnly').checked;
+        const shown = [];
+        for (const row of ROWS) {
+          const marked = bookmarks.has(row.id);
+          if (bmOnly && !marked) continue;
+          if (cnOnly && !row.cn) continue;
+          if (search && !row.search.includes(search) && !(romaji && row.romaji.includes(romaji)))
+            continue;
+          const h1 = hits(row, r1),
+            h2 = hits(row, r2);
+          if (h1 && !h1.length) continue;
+          if (h2 && !h2.length) continue;
+          // Both ranges on: they must be met by two different difficulties.
+          if (h1 && h2 && !h1.some((a) => h2.some((b) => a !== b))) continue;
 
-// Keep bookmarks in step when they change in another tab.
-addEventListener("storage", event => {
-  if (event.key !== BM_KEY) return;
-  try { bookmarks = new Set(JSON.parse(event.newValue) || []); } catch { bookmarks = new Set(); }
-  showBookmarkCount();
-  render();
-});
+          // Rows are built once and reused, so loaded covers stay put (no flashing).
+          const el = (row.el ||= buildRow(row));
+          DIFFS.forEach(([d], i) => {
+            const in1 = !!h1 && h1.includes(d),
+              in2 = !!h2 && h2.includes(d);
+            const pill = el.pills[i].classList;
+            pill.toggle('hit', in1 || in2);
+            pill.toggle('hit1', in1);
+            pill.toggle('hit2', in2);
+          });
+          showBookmark(el.querySelector('.star'), marked);
+          shown.push(el);
+        }
+        const tbody = document.getElementById('rows');
+        if (shown.length) tbody.replaceChildren(...shown);
+        else
+          tbody.innerHTML = `<tr><td class="empty-state" colspan="9">${
+            bmOnly && !bookmarks.size
+              ? 'No bookmarks yet. Tap ☆ next to a song to bookmark it.'
+              : 'No charts match these filters.'
+          }</td></tr>`;
+        coverObserver.disconnect();
+        tbody.querySelectorAll('.cover img[data-src]').forEach((img) => coverObserver.observe(img));
+        document.getElementById('status').textContent =
+          `${shown.length} of ${ROWS.length} charts` +
+          (DATA_DATE ? ` · data updated ${DATA_DATE.toLocaleDateString()}` : '');
+      }
 
-showBookmarkCount();
-load();
-</script>
-</body>
+      function buildRow(row) {
+        const levels = DIFFS.map(([d, label]) => {
+          const level = row.levels[d];
+          return `<td class="lv" data-label="${label}"><span class="pill ${d}${level ? '' : ' empty'}">${level ? esc(level) : '–'}</span></td>`;
+        }).join('');
+        const type = `<span class="tag ${row.type}">${row.type}</span>`;
+        const cnMark = row.cn ? `<span class="cn-yes">✓</span>` : `<span class="cn-no">✗</span>`;
+        const cnText = row.cn ? `<span class="cn-yes">CN ✓</span>` : `<span class="cn-no">CN ✗</span>`;
+        // No src yet: coverObserver sets it when the row comes near the screen.
+        const cover = row.image
+          ? `<img decoding="async" width="52" height="52" alt="" data-src="${JACKET_URL}${encodeURIComponent(row.image)}">`
+          : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          `<td class="song"><div class="song-wrap"><span class="cover">${cover}</span><div class="song-text">` +
+          `<div class="meta"><span>${esc(row.categoryShort)}</span>${cnText}</div>` +
+          `${row.kana ? `<div class="kana">${esc(row.kana)}</div>` : ''}` +
+          `<div class="title">${esc(row.title)}${type}</div><div class="artist">${esc(row.artist)}</div></div></div></td>` +
+          `<td class="cat">${esc(row.category)}</td>${levels}<td class="cn">${cnMark}</td>` +
+          `<td class="bmc"><button class="star" data-id="${esc(row.id)}"></button></td>`;
+        tr.pills = [...tr.querySelectorAll('.pill')];
+        return tr;
+      }
+
+      function showBookmark(button, marked) {
+        button.classList.toggle('on', marked);
+        button.textContent = marked ? '★' : '☆';
+        button.title = marked ? 'Remove bookmark' : 'Bookmark';
+        button.setAttribute('aria-pressed', marked);
+        button.closest('tr').classList.toggle('bm', marked);
+      }
+
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+        );
+      }
+
+      async function load() {
+        const get = async (url) => {
+          const res = await fetch(url, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`${url}: ${res.status} ${res.statusText}`);
+          const modified = res.headers.get('Last-Modified');
+          if (modified && url.includes('sega')) DATA_DATE = new Date(modified);
+          return res.json();
+        };
+        let songs, cnList;
+        try {
+          // Relative paths, so the page also works from a GitHub Pages project URL.
+          [songs, cnList] = await Promise.all([get('data/sega.json'), get('data/cn.json')]);
+        } catch (error) {
+          document.getElementById('status').textContent =
+            'Could not load the data: ' + error.message;
+          return;
+        }
+        const cn = new Set(cnList.map((s) => key(s.title) + '\t' + s.type));
+        for (const song of songs) {
+          if (song.catcode === UTAGE) continue;
+          const [category, categoryShort] = CATEGORIES[song.catcode] || [
+            song.catcode,
+            song.catcode,
+          ];
+          // SEGA's sort reading. Only show it when it is more than the title in capitals
+          // without spaces and symbols (e.g. "[X]" -> "INFINITY", "系ぎて" -> "ツナキテ").
+          const kana = song.title_kana || '';
+          const plain = song.title
+            .normalize('NFKC')
+            .toUpperCase()
+            .replace(/[^\p{L}\p{N}]/gu, '');
+          const showKana = kana && kana !== plain ? kana : '';
+          for (const [prefix, type, cnType] of CHART_TYPES) {
+            if (!(prefix + 'mas' in song)) continue;
+            const levels = {},
+              values = {};
+            for (const [d, , suffix] of DIFFS) {
+              levels[d] = song[prefix + suffix] || '';
+              values[d] = levelValue(levels[d]);
+            }
+            ROWS.push({
+              id: [song.title, song.artist, type].join('\t'),
+              image: song.image_url || '',
+              title: song.title,
+              artist: song.artist,
+              type,
+              levels,
+              values,
+              category,
+              categoryShort,
+              kana: showKana,
+              cn: cn.has(key(song.title) + '\t' + cnType),
+              search: key(song.title + ' ' + song.artist + ' ' + kana),
+              romaji: [true, false].map((drop) => looseRomaji(kanaToRomaji(kana), drop)).join('|'),
+            });
+          }
+        }
+        const sortValue = (v) => (v === null ? -1 : v);
+        ROWS.sort((a, b) => {
+          for (const d of SORT_ORDER) {
+            const diff = sortValue(b.values[d]) - sortValue(a.values[d]);
+            if (diff) return diff;
+          }
+          return 0;
+        });
+        render();
+      }
+
+      // Keep the table header just below the sticky filter bar.
+      const filters = document.getElementById('filters');
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--filters-h', filters.offsetHeight + 'px');
+      }).observe(filters);
+
+      filters.addEventListener('input', (event) => {
+        if (event.target.matches('#search, #cnOnly, #bmOnly')) render();
+      });
+      document.getElementById('reset').addEventListener('click', () => {
+        resetRanges();
+        document.getElementById('search').value = '';
+        document.getElementById('cnOnly').checked = false;
+        document.getElementById('bmOnly').checked = false;
+        render();
+      });
+
+      // A cover that fails to load is hidden, so only the grey box shows.
+      // (Error events do not bubble, so listen in the capture phase.)
+      document.getElementById('rows').addEventListener(
+        'error',
+        (event) => {
+          if (event.target.matches('.cover img')) event.target.style.visibility = 'hidden';
+        },
+        true,
+      );
+
+      // Star buttons toggle a bookmark. In card view, a double tap anywhere on a card does too.
+      // (Phones do not reliably send "dblclick" for a double tap, so time the taps here.)
+      const cardView = matchMedia('(max-width: 860px)');
+      let lastTap = { row: null, time: 0 };
+      document.getElementById('rows').addEventListener('click', (event) => {
+        const button = event.target.closest('.star');
+        if (button) return toggleBookmark(button);
+        if (!cardView.matches) return;
+        const row = event.target.closest('tr');
+        const star = row && row.querySelector('.star');
+        if (!star) return;
+        const now = Date.now();
+        if (lastTap.row === row && now - lastTap.time < 350) {
+          lastTap = { row: null, time: 0 };
+          toggleBookmark(star);
+        } else {
+          lastTap = { row, time: now };
+        }
+      });
+
+      function toggleBookmark(button) {
+        const id = button.dataset.id;
+        const marked = !bookmarks.has(id);
+        if (marked) bookmarks.add(id);
+        else bookmarks.delete(id);
+        saveBookmarks();
+        if (document.getElementById('bmOnly').checked) return render(); // the row may need to disappear
+        // Update just this row, so the page does not jump.
+        showBookmark(button, marked);
+        button.classList.remove('pop');
+        void button.offsetWidth; // restart the animation
+        button.classList.add('pop');
+      }
+
+      document.getElementById('bmClear').addEventListener('click', () => {
+        if (!confirm(`Remove all ${bookmarks.size} bookmarks?`)) return;
+        bookmarks.clear();
+        saveBookmarks();
+        render();
+      });
+
+      // Keep bookmarks in step when they change in another tab.
+      addEventListener('storage', (event) => {
+        if (event.key !== BM_KEY) return;
+        try {
+          bookmarks = new Set(JSON.parse(event.newValue) || []);
+        } catch {
+          bookmarks = new Set();
+        }
+        showBookmarkCount();
+        render();
+      });
+
+      showBookmarkCount();
+      load();
+    </script>
+  </body>
 </html>
