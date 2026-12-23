@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>maimai DX songs</title>
+<script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.26.js"></script>
+<link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.26.css">
 <style>
   :root {
     --bg: #f5f6fa; --card: #fff; --text: #1d1f27; --muted: #6b7080; --line: #e4e6ee;
@@ -40,17 +42,53 @@
     background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
   }
-  .ranges { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
-  .range { display: flex; align-items: center; gap: .3rem; }
-  .range .dot { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
-  .range .dash { color: var(--muted); }
+  /* ui-sdk's theme tokens, matched to this page */
+  :root {
+    --ui-background: var(--card); --ui-foreground: var(--text); --ui-border: var(--line); --ui-input: var(--line);
+    --ui-muted: color-mix(in srgb, var(--muted) 15%, transparent); --ui-muted-foreground: var(--muted);
+    --ui-primary: var(--accent); --ui-primary-foreground: #fff; --ui-ring: var(--accent);
+  }
+
+  /* Level ranges: a button per range opens two wheels (From and To) */
+  .ranges { display: flex; gap: .5rem; }
+  .range-btn { display: flex; align-items: center; gap: .45rem; min-width: 7.6rem; font-variant-numeric: tabular-nums; }
+  .range-btn .dot { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
+  .range-btn .range-label { flex: 1; text-align: left; white-space: nowrap; }
+  .range-btn.off .range-label { color: var(--muted); }
+  .range-panel { padding: .8rem; width: 15rem; }
+  .range-panel[data-presentation="sheet"] { width: auto; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .range-panel ui-popover-title { display: block; font-weight: 700; margin-bottom: .4rem; }
+  .wheels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .wheel-label { text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  /* The band behind the centre option; the list is transparent over it */
+  .wheel-box { position: relative; }
+  .wheel-box::before {
+    content: ""; position: absolute; inset: 50% 0 auto; height: 36px; translate: 0 -50%;
+    border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none;
+  }
+  .wheel {
+    position: relative; display: block; width: 100%; min-width: 0; height: 180px; padding: 72px 0; overflow-y: auto;
+    scroll-snap-type: y mandatory; scrollbar-width: none; border: 0; background: none; border-radius: 8px;
+    mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel [role="option"] {
+    height: 36px; padding: 0; scroll-snap-align: center; background: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+    /* max(x, -x) is abs(x), which older browsers lack */
+    transform: perspective(400px) rotateX(calc(var(--picker-offset, 0) * -24deg));
+    opacity: calc(1 - max(var(--picker-offset, 0), -1 * var(--picker-offset, 0)) * .28);
+  }
+  .wheel [role="option"][data-selected] { color: var(--accent); background: none; }
+  .pop-actions { display: flex; justify-content: space-between; gap: .5rem; margin-top: .7rem; }
+  .pop-actions button[data-variant="solid"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .other { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 240px; }
-  select, input[type=search], button {
+  input[type=search], button {
     font: inherit; font-size: 16px; /* 16px stops iOS from zooming in on focus */
     height: 36px; padding: 0 .5rem;
     color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px;
   }
-  select { width: 4.6rem; }
   input[type=search] { flex: 1; min-width: 0; }
   button { cursor: pointer; padding: 0 .8rem; }
   button:hover { border-color: var(--muted); }
@@ -102,8 +140,8 @@
 
   /* Level pills, colored by difficulty */
   .pill {
-    display: inline-block; min-width: 2.8rem; padding: .15rem .4rem; border-radius: 8px;
-    font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
+    display: inline-block; width: 100%; padding: .3rem 0; border-radius: 8px;
+    font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center;
     color: color-mix(in srgb, var(--c) var(--mix-amount), var(--mix-to));
     background: color-mix(in srgb, var(--c) 18%, transparent);
   }
@@ -162,9 +200,9 @@
     h1 { font-size: 1.2rem; }
     header { padding: .75rem 0 .4rem; }
     .filters { margin: 0 -.75rem .6rem; padding: .5rem .75rem; gap: .4rem; }
-    .ranges { width: 100%; gap: .5rem; flex-wrap: nowrap; }
-    .range { gap: .2rem; flex: 1; min-width: 0; }
-    select { flex: 1; width: auto; min-width: 0; padding: 0 .2rem; }
+    .ranges { width: 100%; }
+    .ranges > ui-popover { flex: 1; min-width: 0; }
+    .range-btn { width: 100%; min-width: 0; }
     .other { min-width: 0; width: 100%; }
 
     .table-wrap { background: none; border: 0; }
@@ -220,8 +258,8 @@
 
   <div class="filters" id="filters">
     <div class="ranges">
-      <div class="range" id="range1"><span class="dot" style="background:var(--r1)" title="Range 1"></span></div>
-      <div class="range" id="range2"><span class="dot" style="background:var(--r2)" title="Range 2"></span></div>
+      <ui-popover presentation="auto" id="range1"></ui-popover>
+      <ui-popover presentation="auto" id="range2"></ui-popover>
     </div>
     <div class="other">
       <input id="search" type="search" placeholder="Search songs" aria-label="Search title, artist or reading">
@@ -247,7 +285,9 @@
   </div>
 </div>
 
-<script>
+<script type="module">
+import { bindScrollPicker } from "https://ui-sdk.dev/web@0.1.0-beta.26/core.js";
+
 // Column order in the table: id, short label, level suffix in SEGA's file.
 const DIFFS = [
   ["basic", "BAS", "bas"], ["advanced", "ADV", "adv"], ["expert", "EXP", "exp"],
@@ -278,49 +318,159 @@ function levelValue(level) {
 }
 const key = t => t.normalize("NFKC").trim().toLowerCase();
 
+// Romaji search. SEGA's sort readings use only the 46 plain katakana: no voicing
+// marks (ド→ト), no small kana (ッ→ツ, ャ→ヤ) and no ー (ドーナツ→トオナツ). So both
+// the query and the reading are reduced to one loose spelling before comparing.
+const KANA = {
+  ア:"a",イ:"i",ウ:"u",エ:"e",オ:"o",カ:"ka",キ:"ki",ク:"ku",ケ:"ke",コ:"ko",サ:"sa",シ:"shi",ス:"su",セ:"se",ソ:"so",
+  タ:"ta",チ:"chi",ツ:"tsu",テ:"te",ト:"to",ナ:"na",ニ:"ni",ヌ:"nu",ネ:"ne",ノ:"no",ハ:"ha",ヒ:"hi",フ:"fu",ヘ:"he",ホ:"ho",
+  マ:"ma",ミ:"mi",ム:"mu",メ:"me",モ:"mo",ヤ:"ya",ユ:"yu",ヨ:"yo",ラ:"ra",リ:"ri",ル:"ru",レ:"re",ロ:"ro",ワ:"wa",ヰ:"i",ヱ:"e",ヲ:"wo",ン:"n",
+  ガ:"ga",ギ:"gi",グ:"gu",ゲ:"ge",ゴ:"go",ザ:"za",ジ:"ji",ズ:"zu",ゼ:"ze",ゾ:"zo",ダ:"da",ヂ:"ji",ヅ:"zu",デ:"de",ド:"do",
+  バ:"ba",ビ:"bi",ブ:"bu",ベ:"be",ボ:"bo",パ:"pa",ピ:"pi",プ:"pu",ペ:"pe",ポ:"po",ヴ:"vu",
+  ァ:"a",ィ:"i",ゥ:"u",ェ:"e",ォ:"o",ャ:"ya",ュ:"yu",ョ:"yo",ッ:"tsu",ヮ:"wa",
+};
+function kanaToRomaji(text) {
+  let out = "";
+  for (const ch of text.normalize("NFKC")) {
+    const code = ch.codePointAt(0);
+    const kata = code >= 0x3041 && code <= 0x3096 ? String.fromCodePoint(code + 0x60) : ch; // hiragana → katakana
+    if (kata === "ー") out += out.match(/[aeiou]$/)?.[0] ?? "";
+    else out += KANA[kata] ?? kata;
+  }
+  return out;
+}
+// dropSmallTsu: also treat ツ before a consonant as a small ッ (ケツト = ketto).
+function looseRomaji(text, dropSmallTsu = false) {
+  let s = text.toLowerCase().replace(/[^a-z0-9]/g, "")
+    .replace(/m(?=[bmp])/g, "n").replace(/tch/g, "tty")
+    .replace(/shi/g, "si").replace(/sh/g, "sy").replace(/chi/g, "ti").replace(/ch/g, "ty").replace(/tsu/g, "tu")
+    .replace(/ji/g, "zi").replace(/j/g, "zy").replace(/dzu|du/g, "zu").replace(/di/g, "zi")
+    .replace(/wo/g, "o").replace(/w(?=[ie])/g, "u")
+    .replace(/fu/g, "hu").replace(/hu(?=[aeio])/g, "h").replace(/f/g, "h")
+    .replace(/v/g, "b").replace(/l/g, "r").replace(/[cq]/g, "k")
+    .replace(/([^aeiou])iy/g, "$1y").replace(/([^aeiou])ie/g, "$1ye") // シヤ = sya = sha, シエ = sye = je
+    .replace(/g/g, "k").replace(/z/g, "s").replace(/d/g, "t").replace(/[bp]/g, "h"); // no voicing marks
+  if (dropSmallTsu) s = s.replace(/tu(?=[ksth])/g, ""); // っ only comes before k, s, t, p (p → h above)
+  return s.replace(/(.)\1+/g, "$1").replace(/ou/g, "o").replace(/ei/g, "e"); // long vowels, double consonants
+}
+// Only for queries in romaji or kana; anything with kanji is left to the plain search.
+const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s'’-]+$/iu;
+function romajiQuery(query) {
+  return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : "";
+}
+
 // Level choices for the range menus: 1, 1+, ... 15.
 const LEVELS = [];
 for (let n = 1; n <= 15; n++) { LEVELS.push(String(n)); if (n < 15) LEVELS.push(n + "+"); }
 const LOWEST = levelValue(LEVELS[0]), HIGHEST = levelValue(LEVELS[LEVELS.length - 1]);
 
-function buildRange(el, n) {
-  // Highest level first in the menus.
-  const options = [...LEVELS].reverse().map(l => `<option value="${levelValue(l)}">${l}</option>`).join("");
-  el.insertAdjacentHTML("beforeend", `
-    <select data-f="min" aria-label="Range ${n} from level">${options}</select>
-    <span class="dash">–</span>
-    <select data-f="max" aria-label="Range ${n} to level">${options}</select>`);
-  resetRange(el);
-}
-// Full span (1–15) = range off. Set by value, so the menu order does not matter.
-function resetRange(el) {
-  el.querySelector('[data-f="min"]').value = String(LOWEST);
-  el.querySelector('[data-f="max"]').value = String(HIGHEST);
-}
-buildRange(document.getElementById("range1"), 1);
-buildRange(document.getElementById("range2"), 2);
+// Each range is a ui-sdk Popover holding two wheels (From and To): ui-sdk Listboxes
+// that bindScrollPicker turns into wheels. Wheel values are level values as strings.
+const WHEEL_VALUES = [...LEVELS].reverse().map(l => String(levelValue(l))); // highest first
+const LEVEL_LABEL = Object.fromEntries(LEVELS.map(l => [String(levelValue(l)), l]));
+const RANGE_IDS = ["range1", "range2"];
+const ENDS = [["min", "From"], ["max", "To"]];
+const fullRange = () => ({ min: String(LOWEST), max: String(HIGHEST) });
+const ranges = { range1: fullRange(), range2: fullRange() };
 
-// Remember the level selections in localStorage.
+// Remember the level selections in localStorage: [range1 min, max, range2 min, max].
 const RANGES_KEY = "maimai-songs:ranges";
-const rangeSelects = () => document.querySelectorAll(".range select");
 function saveRanges() {
-  const values = [...rangeSelects()].map(s => s.value);
+  const values = RANGE_IDS.flatMap(id => [ranges[id].min, ranges[id].max]);
   try { localStorage.setItem(RANGES_KEY, JSON.stringify(values)); } catch { /* storage blocked */ }
 }
-function restoreRanges() {
+(function restoreRanges() {
   let values;
   try { values = JSON.parse(localStorage.getItem(RANGES_KEY)); } catch { return; }
   if (!Array.isArray(values)) return;
-  rangeSelects().forEach((s, i) => {
-    if ([...s.options].some(o => o.value === values[i])) s.value = values[i];
-  });
+  RANGE_IDS.forEach((id, i) => ENDS.forEach(([end], j) => {
+    const value = values[i * 2 + j];
+    if (WHEEL_VALUES.includes(value)) ranges[id][end] = value;
+  }));
+})();
+
+function buildRange(id, n) {
+  const wheel = (end, label) => `
+    <div>
+      <div class="wheel-label" id="${id}-${end}-label">${label}</div>
+      <div class="wheel-box">
+        <ui-listbox class="wheel" data-range="${id}" data-end="${end}" aria-labelledby="${id}-${end}-label">
+          ${WHEEL_VALUES.map(v => `<ui-listbox-item value="${v}">${LEVEL_LABEL[v]}</ui-listbox-item>`).join("")}
+        </ui-listbox>
+      </div>
+    </div>`;
+  document.getElementById(id).innerHTML = `
+    <ui-popover-trigger>
+      <button class="range-btn" aria-label="Range ${n} levels">
+        <span class="dot" style="background:var(--r${n})"></span><span class="range-label"></span>
+      </button>
+    </ui-popover-trigger>
+    <ui-popover-content class="range-panel">
+      <ui-popover-title>Range ${n}</ui-popover-title>
+      <div class="wheels">${ENDS.map(([end, label]) => wheel(end, label)).join("")}</div>
+      <div class="pop-actions">
+        <button class="range-clear" data-range="${id}">Any level</button>
+        <ui-popover-close><button data-variant="solid">Done</button></ui-popover-close>
+      </div>
+    </ui-popover-content>`;
 }
-restoreRanges();
+RANGE_IDS.forEach((id, i) => buildRange(id, i + 1));
+
+const wheelFor = (id, end) => document.querySelector(`.wheel[data-range="${id}"][data-end="${end}"]`);
+
+function showRange(id) {
+  const range = readRange(id);
+  const button = document.querySelector(`#${id} .range-btn`);
+  let text = "Any level";
+  if (range) {
+    const [from, to] = [LEVEL_LABEL[String(range.min)], LEVEL_LABEL[String(range.max)]];
+    text = from === to ? from : `${from} – ${to}`;
+  }
+  button.querySelector(".range-label").textContent = text;
+  button.classList.toggle("off", !range);
+}
+
+// The single place a range end changes: from a wheel, a button or a reset.
+function setRangeEnd(id, end, value) {
+  const wheel = wheelFor(id, end);
+  if (wheel && wheel.value !== value) wheel.value = value; // the wheel glides to it
+  if (ranges[id][end] === value) return;
+  ranges[id][end] = value;
+  showRange(id);
+  saveRanges();
+  scheduleRender();
+}
+function resetRanges(ids = RANGE_IDS) {
+  for (const id of ids) for (const [end] of ENDS) setRangeEnd(id, end, fullRange()[end]);
+}
+
+// Re-rendering ~1,600 rows on every wheel tick is wasteful: at most every 50ms.
+let renderPending = 0;
+function scheduleRender() {
+  if (!renderPending) renderPending = setTimeout(() => { renderPending = 0; render(); }, 50);
+}
+
+RANGE_IDS.forEach(showRange);
+customElements.whenDefined("ui-listbox").then(() => {
+  for (const wheel of document.querySelectorAll(".wheel")) {
+    const { range: id, end } = wheel.dataset;
+    wheel.keepInView = false; // bindScrollPicker does the scrolling
+    wheel.value = ranges[id][end];
+    // Clicks and keys select through the listbox; scrolling and dragging through the picker.
+    wheel.addEventListener("valuechange", event => {
+      if (event.detail.value != null) setRangeEnd(id, end, event.detail.value);
+    });
+    bindScrollPicker(wheel, { onSelect: index => setRangeEnd(id, end, WHEEL_VALUES[index]) });
+  }
+});
+document.querySelector(".ranges").addEventListener("click", event => {
+  const clear = event.target.closest(".range-clear");
+  if (clear) resetRanges([clear.dataset.range]);
+});
 
 // A range left at the full span (1–15) is off.
 function readRange(id) {
-  const get = f => Number(document.querySelector(`#${id} [data-f="${f}"]`).value);
-  let min = get("min"), max = get("max");
+  let min = Number(ranges[id].min), max = Number(ranges[id].max);
   if (min > max) [min, max] = [max, min];
   return min === LOWEST && max === HIGHEST ? null : { min, max };
 }
@@ -363,6 +513,7 @@ function showBookmarkCount() {
 function render() {
   const r1 = readRange("range1"), r2 = readRange("range2");
   const search = key(document.getElementById("search").value);
+  const romaji = search.length >= 2 ? romajiQuery(search) : "";
   const cnOnly = document.getElementById("cnOnly").checked;
   const bmOnly = document.getElementById("bmOnly").checked;
   const html = [];
@@ -370,7 +521,7 @@ function render() {
     const marked = bookmarks.has(row.id);
     if (bmOnly && !marked) continue;
     if (cnOnly && !row.cn) continue;
-    if (search && !row.search.includes(search)) continue;
+    if (search && !row.search.includes(search) && !(romaji && row.romaji.includes(romaji))) continue;
     const h1 = hits(row, r1), h2 = hits(row, r2);
     if (h1 && !h1.length) continue;
     if (h2 && !h2.length) continue;
@@ -451,6 +602,7 @@ async function load() {
         kana: showKana,
         cn: cn.has(key(song.title) + "\t" + cnType),
         search: key(song.title + " " + song.artist + " " + kana),
+        romaji: [true, false].map(drop => looseRomaji(kanaToRomaji(kana), drop)).join("|"),
       });
     }
   }
@@ -472,15 +624,13 @@ new ResizeObserver(() => {
 }).observe(filters);
 
 filters.addEventListener("input", event => {
-  if (event.target.matches(".range select")) saveRanges();
-  render();
+  if (event.target.matches("#search, #cnOnly, #bmOnly")) render();
 });
 document.getElementById("reset").addEventListener("click", () => {
-  filters.querySelectorAll(".range").forEach(resetRange);
+  resetRanges();
   document.getElementById("search").value = "";
   document.getElementById("cnOnly").checked = false;
   document.getElementById("bmOnly").checked = false;
-  saveRanges();
   render();
 });
 

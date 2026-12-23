@@ -4,7 +4,8 @@ A searchable list of every maimai DX chart and its levels: https://leejie03.gith
 
 - Song data comes from SEGA's official Japanese song list. Utage charts are left out.
 - "CN" shows whether a chart is on the Chinese server, based on the diving-fish song list.
-- The level range filter shows charts that have one difficulty in each range.
+- The level range filter shows charts that have one difficulty in each range. Levels are picked on wheels built with [ui-sdk](https://ui-sdk.dev) (Popover, Listbox and `bindScrollPicker`).
+- Search matches titles, artists and SEGA's sort reading, also in romaji or kana (`hanato`, `tizyou` = `chijou`).
 - Cover images load from SEGA's maimai DX NET site (they are not stored in this repo).
 - Bookmarks and level selections are saved in your browser.
 
