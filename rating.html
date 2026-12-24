@@ -953,80 +953,100 @@
         return `<table class="ranks any"><tbody>${body}</tbody></table>`;
       }
 
-      // The graph: from the lowest level that can reach r (at SSS+) to the level where any
-      // score from 94% does. Steps, as internal levels go up by 0.1.
-      function needGraph(root, r, width) {
+      // What the graph shows for one rating: levels from the lowest that can reach r (at
+      // SSS+) to where any score from 94% does, and each 0.1 level's lowest score (101%, the
+      // top, where a level can't reach r).
+      function needState(r) {
         const lMin = levelFor(r, 100.5, 22.4);
         const lMax = Math.max(levelFor(r, 94, 16.8) ?? 15, Math.min(15, lMin + 0.5));
-        const lo = Math.min(lMin, lMax - 0.5),
-          hi = Math.min(15, lMax + 0.1);
+        const a = [];
+        for (let t = 10; t <= 150; t++) a.push(achievementFor(t / 10, r) ?? A_MAX);
+        return { lo: Math.min(lMin, lMax - 0.5), hi: Math.min(15, lMax + 0.1), a };
+      }
+      const mixNeed = (s, t, k) => ({ lo: mix(s.lo, t.lo, k), hi: mix(s.hi, t.hi, k), a: s.a.map((v, i) => mix(v, t.a[i], k)) });
+
+      // Draws the graph and returns set(rating, animate). With animate, the line and the
+      // level axis glide from the last rating to the new one, as on the chart card.
+      function mountNeed(root, width) {
         const m = { l: 36, r: 38, t: 24, b: 22 },
           h = width < 500 ? 250 : 290;
         const pw = width - m.l - m.r,
           ph = h - m.t - m.b;
-        const x = (l) => m.l + ((l - lo) / (hi - lo)) * pw;
         const y = (a) => m.t + ((A_MAX - a) / (A_MAX - A_MIN)) * ph;
         const f = (n) => n.toFixed(1);
-        let svg = '';
-        // Rank bands, named on the right.
+        // Fixed parts: rank bands (named on the right) and the achievement axis.
+        let fixed = '';
         ZONES.forEach((name, i) => {
           const [y0, y1] = [y(BOUNDS[i + 1]), y(BOUNDS[i])];
-          if (i % 2) svg += `<rect class="zone-alt" x="${m.l}" y="${f(y0)}" width="${f(pw)}" height="${f(y1 - y0)}"/>`;
-          svg += `<text class="zone" x="${width - m.r + 5}" y="${f((y0 + y1) / 2 + 3.5)}">${name}</text>`;
+          if (i % 2) fixed += `<rect class="zone-alt" x="${m.l}" y="${f(y0)}" width="${f(pw)}" height="${f(y1 - y0)}"/>`;
+          fixed += `<text class="zone" x="${width - m.r + 5}" y="${f((y0 + y1) / 2 + 3.5)}">${name}</text>`;
         });
         for (let a = A_MIN; a <= A_MAX; a++) {
-          svg += `<line class="grid" x1="${m.l}" x2="${width - m.r}" y1="${f(y(a))}" y2="${f(y(a))}"/>`;
-          svg += `<text x="${m.l - 5}" y="${f(y(a) + 3.5)}" text-anchor="end">${a}%</text>`;
+          fixed += `<line class="grid" x1="${m.l}" x2="${width - m.r}" y1="${f(y(a))}" y2="${f(y(a))}"/>`;
+          fixed += `<text x="${m.l - 5}" y="${f(y(a) + 3.5)}" text-anchor="end">${a}%</text>`;
         }
-        const span = hi - lo;
-        const step = [0.1, 0.2, 0.5, 1, 2].find((s) => span / s <= pw / 42) || 2;
-        for (let l = Math.ceil(lo / step - 1e-9) * step; l <= hi + 1e-9; l += step) {
-          svg += `<text x="${f(x(l))}" y="${h - 6}" text-anchor="middle">${l.toFixed(step < 1 ? 1 : 0)}</text>`;
-        }
+        root.querySelector('.graph').innerHTML =
+          `<svg viewBox="0 0 ${width} ${h}" width="${width}" height="${h}" role="img">${fixed}` +
+          `<g class="xaxis"></g><path class="band"/><path class="line"/>` +
+          `<g class="guide off"><line y1="${m.t}" y2="${h - m.b}"/><circle r="3.5"/></g></svg><div class="readout"></div>`;
+        const el = root.querySelector('svg'),
+          out = root.querySelector('.readout');
+        const [xaxis, band, line, guide] = ['.xaxis', '.band', '.line', '.guide'].map((q) => el.querySelector(q));
+        let r = null,
+          shown = null, // the state on screen (part way through a glide)
+          lastL = null, // the level last tapped
+          frame = 0;
+        const xOf = (s) => (l) => m.l + ((l - s.lo) / (s.hi - s.lo)) * pw;
+
         // Shown levels: a faint rule where each starts, its name centred on top. 13 is
         // 13.0–13.5 and 13+ is 13.6–13.9; below 7 there is no +.
         const starts = [];
         for (let n = 1; n <= 15; n++) starts.push([n, `${n}`], ...(n >= 7 && n < 15 ? [[n + 0.6, `${n}+`]] : []));
-        starts.forEach(([l0, name], i) => {
-          const l1 = starts[i + 1]?.[0] ?? 15.1;
-          if (l1 <= lo + 1e-9 || l0 >= hi - 1e-9) return;
-          if (l0 > lo + 1e-9) svg += `<line class="shown-rule" x1="${f(x(l0))}" x2="${f(x(l0))}" y1="${m.t - 14}" y2="${h - m.b}"/>`;
-          const [a, b] = [x(Math.max(l0, lo)), x(Math.min(l1, hi))];
-          if (b - a >= name.length * 6 + 4) svg += `<text class="shown" x="${f((a + b) / 2)}" y="${m.t - 6}" text-anchor="middle">${name}</text>`;
-        });
-        // The line: each level's lowest score; the shaded part above it reaches r.
-        const steps = [];
-        for (let t = Math.round(lMin * 10); t / 10 < hi - 1e-9; t++) {
-          const l = t / 10;
-          steps.push([l, Math.min(hi, l + 0.1), achievementFor(l, r)]);
-        }
-        const line = steps.map(([l0, l1, a], i) => `${i ? 'L' : 'M'}${f(x(l0))},${f(y(a))}H${f(x(l1))}`).join('');
-        svg +=
-          `<path class="band" d="${line}V${m.t}H${f(x(lMin))}Z"/><path class="line" d="${line}"/>` +
-          `<g class="guide off"><line y1="${m.t}" y2="${h - m.b}"/><circle r="3.5"/></g>`;
-        root.querySelector('.graph').innerHTML =
-          `<svg viewBox="0 0 ${width} ${h}" width="${width}" height="${h}" role="img" ` +
-          `aria-label="Lowest achievement for each internal level to reach ${r}">${svg}</svg><div class="readout"></div>`;
 
-        // Tap or drag to read a level.
-        const el = root.querySelector('svg'),
-          out = root.querySelector('.readout'),
-          guide = el.querySelector('.guide');
-        const read = (l) => {
+        function draw(s) {
+          const x = xOf(s),
+            { lo, hi } = s;
+          let axis = '';
+          const step = [0.1, 0.2, 0.5, 1, 2].find((v) => (hi - lo) / v <= pw / 42) || 2;
+          for (let l = Math.ceil(lo / step - 1e-9) * step; l <= hi + 1e-9; l += step) {
+            axis += `<text x="${f(x(l))}" y="${h - 6}" text-anchor="middle">${l.toFixed(step < 1 ? 1 : 0)}</text>`;
+          }
+          starts.forEach(([l0, name], i) => {
+            const l1 = starts[i + 1]?.[0] ?? 15.1;
+            if (l1 <= lo + 1e-9 || l0 >= hi - 1e-9) return;
+            if (l0 > lo + 1e-9) axis += `<line class="shown-rule" x1="${f(x(l0))}" x2="${f(x(l0))}" y1="${m.t - 14}" y2="${h - m.b}"/>`;
+            const [a, b] = [x(Math.max(l0, lo)), x(Math.min(l1, hi))];
+            if (b - a >= name.length * 6 + 4) axis += `<text class="shown" x="${f((a + b) / 2)}" y="${m.t - 6}" text-anchor="middle">${name}</text>`;
+          });
+          xaxis.innerHTML = axis;
+          // The line: each level's lowest score; the shaded part above it reaches r.
+          let d = '';
+          for (let t = Math.floor(lo * 10 + 1e-9); t / 10 < hi - 1e-9; t++) {
+            const [l0, l1] = [Math.max(t / 10, lo), Math.min(t / 10 + 0.1, hi)];
+            d += `${d ? 'L' : 'M'}${f(x(l0))},${f(y(s.a[t - 10]))}H${f(x(l1))}`;
+          }
+          band.setAttribute('d', `${d}V${m.t}H${m.l}Z`);
+          line.setAttribute('d', d);
+          if (lastL !== null) {
+            const cx = x(Math.min(hi, lastL + 0.05));
+            guide.querySelector('line').setAttribute('x1', cx);
+            guide.querySelector('line').setAttribute('x2', cx);
+            const dot = guide.querySelector('circle');
+            dot.setAttribute('cx', cx);
+            dot.setAttribute('cy', y(s.a[Math.round(lastL * 10) - 10]));
+          }
+        }
+
+        function readout() {
           const rows = root.querySelectorAll('.ranks tr');
-          if (l === null) {
+          guide.classList.toggle('off', lastL === null);
+          if (lastL === null) {
             out.innerHTML = `<span class="muted">Tap or drag on the graph to read any level.</span>`;
             return;
           }
-          const a = achievementFor(l, r);
-          const cx = x(Math.min(hi, l + 0.05));
-          guide.classList.remove('off');
-          guide.querySelector('line').setAttribute('x1', cx);
-          guide.querySelector('line').setAttribute('x2', cx);
-          const dot = guide.querySelector('circle');
-          dot.setAttribute('cx', cx);
-          dot.setAttribute('cy', y(a ?? A_MAX));
-          dot.classList.toggle('off', a === null);
+          const l = lastL,
+            a = achievementFor(l, r);
+          guide.querySelector('circle').classList.toggle('off', a === null);
           rows.forEach((tr) => tr.classList.toggle('cur', a !== null && tr.dataset.rank === rankAt(a)[0]));
           out.innerHTML =
             `<span>Level <strong>${l.toFixed(1)}</strong></span>` +
@@ -1035,45 +1055,86 @@
               : a === 94
                 ? `<span>any score from <span class="v any">94%</span> (AAA)</span>`
                 : `<span>needs <span class="v any">${a.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')}%</span> <span class="muted">${rankAt(a)[0]}</span></span>`);
-        };
+        }
+
+        function set(rating, animate) {
+          r = rating;
+          el.setAttribute('aria-label', `Lowest achievement for each internal level to reach ${r}`);
+          const target = needState(r);
+          // A tapped level outside the new range is dropped.
+          if (lastL !== null && (lastL < target.lo - 1e-9 || lastL > target.hi - 0.1 + 1e-9)) lastL = null;
+          cancelAnimationFrame(frame);
+          readout();
+          if (!animate || !shown || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            draw((shown = target));
+            return;
+          }
+          const from = shown,
+            t0 = performance.now();
+          const step = (now) => {
+            const k = Math.min(1, (now - t0) / 350);
+            draw((shown = mixNeed(from, target, 1 - (1 - k) ** 3))); // ease out
+            if (k < 1) frame = requestAnimationFrame(step);
+          };
+          frame = requestAnimationFrame(step);
+        }
+
+        // Tap or drag to read a level.
         const show = (event) => {
-          const box = el.getBoundingClientRect();
-          const l = lo + (((event.clientX - box.left) * (width / box.width) - m.l) / pw) * (hi - lo);
-          read(Math.min(Math.round((hi - 0.1) * 10), Math.max(Math.round(lo * 10), Math.floor(l * 10 + 1e-9))) / 10);
+          const box = el.getBoundingClientRect(),
+            s = shown;
+          const l = s.lo + (((event.clientX - box.left) * (width / box.width) - m.l) / pw) * (s.hi - s.lo);
+          lastL = Math.min(Math.round((s.hi - 0.1) * 10), Math.max(Math.round(s.lo * 10), Math.floor(l * 10 + 1e-9))) / 10;
+          draw(shown);
+          readout();
         };
         el.addEventListener('pointerdown', show);
         el.addEventListener('pointermove', (event) => {
           if (event.pointerType === 'mouse' || event.buttons) show(event);
         });
-        read(null);
+        return { set };
       }
 
       const targetInput = document.getElementById('target');
-      function renderTarget() {
+      const targetNote = (r) =>
+        `The line is the lowest achievement each internal level needs for ${r}; ` +
+        `anything above it reaches it. The table gives the lowest level at each rank.`;
+      let needGraph = null;
+      // A new rating glides the graph; a new width (or nothing drawn yet) redraws it.
+      function renderTarget(animate = false) {
         const box = document.getElementById('targetBox');
         const r = Math.round(Number(targetInput.value));
-        if (!targetInput.value || !(r >= 1)) return (box.innerHTML = `<p class="note">Enter a rating.</p>`);
-        if (r > BEST) return (box.innerHTML = `<p class="note">No chart gives more than ${BEST} (15.0 at SSS+).</p>`);
+        const bad = !targetInput.value || !(r >= 1) ? 'Enter a rating.' : r > BEST ? `No chart gives more than ${BEST} (15.0 at SSS+).` : '';
+        if (bad) {
+          needGraph = null;
+          return (box.innerHTML = `<p class="note">${bad}</p>`);
+        }
+        if (animate && needGraph) {
+          box.querySelector('.ranks-box').innerHTML = needTable(r);
+          box.querySelector('.target-note').textContent = targetNote(r);
+          needGraph.set(r, true);
+          return;
+        }
         const width = box.clientWidth,
           side = width >= 600;
         const graphW = Math.max(260, Math.round(side ? width - TABLE_W - 16 : width));
         box.innerHTML =
           `<div class="panel${side ? ' side' : ''}"><div class="graph any"></div><div class="ranks-box">${needTable(r)}</div></div>` +
-          `<p class="note">The line is the lowest achievement each internal level needs for ${r}; ` +
-          `anything above it reaches it. The table gives the lowest level at each rank.</p>`;
-        needGraph(box, r, graphW);
+          `<p class="note target-note">${targetNote(r)}</p>`;
+        needGraph = mountNeed(box, graphW);
+        needGraph.set(r, false);
       }
       // Its own value, kept between visits. Choosing a song (or one of its difficulties)
       // starts it at what that chart gives at 97% (S).
       targetInput.value = localStorage.getItem('targetRating') || '300';
       targetInput.addEventListener('input', () => {
         localStorage.setItem('targetRating', targetInput.value);
-        renderTarget();
+        renderTarget(true);
       });
       function seedTarget(c) {
         targetInput.value = rateAt(levelsOf(c)[0], 97);
         localStorage.setItem('targetRating', targetInput.value);
-        renderTarget();
+        renderTarget(true);
       }
 
       const NOTE_ESTIMATED =
