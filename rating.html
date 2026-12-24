@@ -750,6 +750,11 @@
       for (let i = 0; i < ZONES.length - 1; i++) CURVE_A.push(BOUNDS[i], BOUNDS[i + 1] - 1e-4);
       CURVE_A.push(100.5, 101);
 
+      // The line is the rating before it is rounded down, so each zone shows its true slope.
+      // Drawn rounded, a 0.5% zone rises 1 or 2 whole points by chance and looks flatter or
+      // steeper than its neighbours. The readout and the table give the rounded rating.
+      const rawAt = (level, a) => (level * rankAt(a)[2] * Math.min(a, 100.5)) / 100;
+
       // What the graph shows for one chart: the low and high edge of the curve (the same
       // when the internal level is exact) and the rating scale.
       function graphState(c) {
@@ -758,8 +763,8 @@
           hi = rateAt(h, 100.5);
         const step = [2, 5, 10, 20, 25, 50, 100].find((s) => (hi - lo) / s <= 5) || 100;
         return {
-          lo: CURVE_A.map((a) => rateAt(l, a)),
-          hi: CURVE_A.map((a) => rateAt(h, a)),
+          lo: CURVE_A.map((a) => rawAt(l, a)),
+          hi: CURVE_A.map((a) => rawAt(h, a)),
           yLo: Math.floor(lo / step) * step,
           yHi: Math.ceil(hi / step) * step,
           step,
