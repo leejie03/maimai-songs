@@ -5,6 +5,7 @@ https://leejie03.github.io/maitools/
 
 - Song data comes from SEGA's official Japanese song list. Utage charts are left out.
 - "CN" shows whether a chart is on the Chinese server, based on the diving-fish song list.
+- Each level shows its internal level underneath (e.g. 14+ → 14.8), taken from diving-fish where the CN level matches JP's. It is left blank when it isn't known.
 - The level range filter shows charts that have one difficulty in each range. With a mouse, levels are picked from dropdowns you can type into (Combobox); on touch screens, on wheels (Popover, Listbox and `bindScrollPicker`). Both are built with [ui-sdk](https://ui-sdk.dev).
 - Search matches titles, artists and SEGA's sort reading, also in romaji or kana (`hanato`, `tizyou` = `chijou`). Artists match in romaji too (`kameria` finds かめりあ and Camellia).
 - Cover images load from SEGA's maimai DX NET site (they are not stored in this repo).

@@ -504,6 +504,14 @@
       td.lv {
         text-align: center;
       }
+      td.lv .ds {
+        display: block;
+        margin-top: 0.15rem;
+        font-size: 0.7rem;
+        line-height: 1;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
 
       .title .tag {
         margin-left: 0.3rem;
@@ -1239,7 +1247,10 @@
       function buildRow(row) {
         const levels = DIFFS.map(([d, label]) => {
           const level = row.levels[d];
-          return `<td class="lv" data-label="${label}"><span class="pill ${d}${level ? '' : ' empty'}">${level ? esc(level) : '–'}</span></td>`;
+          // Internal level under the pill, when it is known exactly (blank otherwise).
+          const ds = row.ds[d];
+          const inner = `<span class="ds">${ds ? ds.toFixed(1) : '&nbsp;'}</span>`;
+          return `<td class="lv" data-label="${label}"><span class="pill ${d}${level ? '' : ' empty'}">${level ? esc(level) : '–'}</span>${inner}</td>`;
         }).join('');
         const type = `<span class="tag ${row.type}">${row.type}</span>`;
         const cnMark = row.cn ? `<span class="cn-yes">✓</span>` : `<span class="cn-no">✗</span>`;
@@ -1293,7 +1304,9 @@
             'Could not load the data: ' + error.message;
           return;
         }
-        const cn = new Set(cnList.map((s) => key(s.title) + '\t' + s.type));
+        // Internal levels come from diving-fish (the CN version). They are only used when
+        // the CN shown level matches JP's, because a different level means a different constant.
+        const cn = new Map(cnList.map((s) => [key(s.title) + '\t' + s.type, s]));
         for (const song of songs) {
           if (song.catcode === UTAGE) continue;
           const [category, categoryShort] = CATEGORIES[song.catcode] || [
@@ -1310,12 +1323,15 @@
           const showKana = kana && kana !== plain ? kana : '';
           for (const [prefix, type, cnType] of CHART_TYPES) {
             if (!(prefix + 'mas' in song)) continue;
+            const c = cn.get(key(song.title) + '\t' + cnType);
             const levels = {},
-              values = {};
-            for (const [d, , suffix] of DIFFS) {
+              values = {},
+              ds = {};
+            DIFFS.forEach(([d, , suffix], i) => {
               levels[d] = song[prefix + suffix] || '';
               values[d] = levelValue(levels[d]);
-            }
+              ds[d] = levels[d] && c && c.level[i] === levels[d] ? c.ds[i] : values[d] >= 15 ? 15 : null;
+            });
             ROWS.push({
               id: [song.title, song.artist, type].join('\t'),
               image: song.image_url || '',
@@ -1324,10 +1340,11 @@
               type,
               levels,
               values,
+              ds,
               category,
               categoryShort,
               kana: showKana,
-              cn: cn.has(key(song.title) + '\t' + cnType),
+              cn: !!c,
               search: key(song.title + ' ' + song.artist + ' ' + kana),
               romaji: romajiKeys(kana, song.artist),
             });
