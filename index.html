@@ -105,9 +105,9 @@
       .range-inline {
         display: none;
         align-items: center;
-        gap: 0.15rem;
+        gap: 0.1rem;
         height: 36px;
-        padding: 0 0.25rem 0 0.6rem;
+        padding: 0 0.3rem 0 0.6rem;
         border: 1px solid var(--line);
         border-radius: 8px;
         background: var(--card);
@@ -124,7 +124,7 @@
         margin-right: 0.3rem;
       }
       .range-inline .sep {
-        margin: 0 0.15rem;
+        margin: 0 0.1rem;
         color: var(--muted);
       }
       .lv-combo {
@@ -132,8 +132,6 @@
         flex: none;
         align-items: center;
       }
-      /* web.css tucks the arrow inside the input's end with a negative margin; this input is
-         too narrow for that, so the arrow follows it. */
       .lv-combo > ui-combobox-input {
         flex: none;
       }
@@ -141,7 +139,7 @@
         min-width: 5rem;
       }
       .lv-combo input {
-        width: 2.6em;
+        width: 2.2em;
         height: 30px;
         padding: 0;
         border: 0;
@@ -153,24 +151,17 @@
         text-align: center;
         outline: none;
       }
+      .lv-combo input:hover {
+        background: color-mix(in srgb, var(--muted) 12%, transparent);
+      }
       .lv-combo input:focus {
         background: color-mix(in srgb, var(--accent) 14%, transparent);
       }
       .range-inline.off .lv-combo input:not(:focus) {
         color: var(--muted);
       }
-      .lv-combo [data-slot='combobox-trigger'] button,
-      .lv-combo button {
-        width: 18px;
-        height: 30px;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--muted);
-      }
       .range-inline .range-clear {
-        width: 26px;
+        width: 22px;
         height: 28px;
         padding: 0;
         border: 0;
@@ -977,7 +968,6 @@
         const combo = (end, label) => `
       <ui-combobox class="lv-combo" data-range="${id}" data-end="${end}" filter="startsWith" auto-highlight="always">
         <ui-combobox-input><input aria-label="Range ${n} ${label.toLowerCase()}" spellcheck="false" autocomplete="off" /></ui-combobox-input>
-        <ui-combobox-trigger><button tabindex="-1" aria-label="Show levels"></button></ui-combobox-trigger>
         <ui-combobox-content hidden>
           <ui-combobox-list>
             ${WHEEL_VALUES.map((v) => `<ui-combobox-item value="${v}" label="${LEVEL_LABEL[v]}">${LEVEL_LABEL[v]}</ui-combobox-item>`).join('')}
