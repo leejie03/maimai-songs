@@ -513,6 +513,11 @@
       .credits a {
         color: inherit;
       }
+      /* The list keeps the row at the top of the screen in place itself (Safari has no scroll
+         anchoring); the browser's own anchoring on top of that would move it twice. */
+      html {
+        overflow-anchor: none;
+      }
       /* Spacers standing in for the rows of the list that aren't drawn */
       tbody tr.pad,
       tbody tr.pad td {
@@ -1302,7 +1307,16 @@
         last = b;
         const els = matched.slice(a, b).map(decorate);
         setPads();
-        tbody.replaceChildren(topPad, ...els, bottomPad);
+        // Change only the rows that came or went. Emptying the list for a moment (as
+        // replaceChildren does) makes Safari on iOS reset the page to the top.
+        if (topPad.parentNode !== tbody) tbody.replaceChildren(topPad, bottomPad);
+        const keepEls = new Set(els);
+        for (const el of [...tbody.children]) if (el !== topPad && el !== bottomPad && !keepEls.has(el)) el.remove();
+        let prev = topPad;
+        for (const el of els) {
+          if (prev.nextSibling !== el) prev.after(el);
+          prev = el;
+        }
         // Measure the drawn rows. A row above the screen that turns out taller or shorter
         // would move everything below it, so scroll by the same amount.
         const edge = pinnedBottom();
