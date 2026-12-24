@@ -6,8 +6,9 @@
   --muted: #6b7080;
   --line: #e4e6ee;
   --accent: #e5357a;
-  --r1: #f0a500;
-  --r2: #1e90ff;
+  /* Range colours: the machine's 1P side is blue and 2P red */
+  --r1: #1e90ff;
+  --r2: #f03c3c;
   --basic: #1f9e45;
   --advanced: #d99400;
   --expert: #e0354b;
