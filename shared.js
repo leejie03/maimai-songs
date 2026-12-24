@@ -224,6 +224,41 @@ export function romajiQuery(query) {
   return ROMAJI_QUERY.test(query) ? looseRomaji(kanaToRomaji(query)) : '';
 }
 
+// SEGA's sort reading (title_kana), when it tells you something the title doesn't: how to
+// read kanji (系ぎて → ツナキテ), a Latin word in katakana (ヒミツCULT → ヒミツカルト) or a
+// title of symbols ([X] → INFINITY). Otherwise it is only the title respelled the way SEGA
+// sorts it, which is left out: capitals without symbols, one katakana spelling without voicing
+// marks, small kana or ー (みんなのマイマイマー → ミンナノマイマイマア), a number to tell
+// same-sorting titles apart (LINK1), or the start of the title (DADDYMULK).
+const SMALL_KANA = { ァ: 'ア', ィ: 'イ', ゥ: 'ウ', ェ: 'エ', ォ: 'オ', ッ: 'ツ', ャ: 'ヤ', ュ: 'ユ', ョ: 'ヨ', ヮ: 'ワ', ヵ: 'カ', ヶ: 'ケ' };
+const VOWEL_KANA = { a: 'ア', i: 'イ', u: 'ウ', e: 'エ', o: 'オ' };
+function segaSpelling(title) {
+  let out = '';
+  for (let ch of title.normalize('NFKC').toUpperCase()) {
+    const code = ch.codePointAt(0);
+    if (code >= 0x3041 && code <= 0x3096) ch = String.fromCodePoint(code + 0x60); // hiragana → katakana
+    ch = ch.normalize('NFD').replace(/[\u3099\u309A]/g, ''); // ガ → カ, パ → ハ
+    ch = SMALL_KANA[ch] ?? ch;
+    if (ch === 'ー') ch = VOWEL_KANA[kanaToRomaji(out.slice(-1)).slice(-1)] ?? ''; // ヒー → ヒイ
+    out += ch;
+  }
+  return out.replace(/[^\p{L}\p{N}]/gu, '');
+}
+const JAPANESE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+export function readingToShow(title, kana) {
+  if (!kana || /^\d+$/.test(kana)) return ''; // 999999: a placeholder
+  const reading = kana.replace(/(?<=\D)\d$/, ''); // LINK1, LINK2
+  if (!/\p{Script=Han}/u.test(title)) {
+    const spelled = segaSpelling(title);
+    if (spelled.startsWith(reading)) return '';
+    if (looseRomaji(kanaToRomaji(title)) === looseRomaji(kanaToRomaji(reading))) return '';
+  }
+  if (JAPANESE.test(title) || JAPANESE.test(reading)) return kana;
+  // A Latin reading: only for a title that is mostly symbols ([X] → INFINITY, I ♥ → ILOVE).
+  const letters = (s) => (s.match(/[A-Za-z]/g) || []).length;
+  return letters(title) < letters(reading) / 2 ? kana : '';
+}
+
 // Pinned title row: keep --head-h set to its height, so the filter bar can pin below it.
 export function trackHeaderHeight() {
   const header = document.querySelector('header');

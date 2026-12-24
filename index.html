@@ -922,6 +922,7 @@
         levelValue,
         key,
         jaText,
+        readingToShow,
         internalLevels,
         romajiKeys,
         romajiQuery,
@@ -1501,14 +1502,9 @@
             song.catcode,
             song.catcode,
           ];
-          // SEGA's sort reading. Only show it when it is more than the title in capitals
-          // without spaces and symbols (e.g. "[X]" -> "INFINITY", "系ぎて" -> "ツナキテ").
+          // SEGA's sort reading, shown only when it adds something (see readingToShow).
           const kana = song.title_kana || '';
-          const plain = song.title
-            .normalize('NFKC')
-            .toUpperCase()
-            .replace(/[^\p{L}\p{N}]/gu, '');
-          const showKana = kana && kana !== plain ? kana : '';
+          const showKana = readingToShow(song.title, kana);
           for (const [prefix, type, cnType] of CHART_TYPES) {
             if (!(prefix + 'mas' in song)) continue;
             const inner = internal(song, prefix, type, cnType);
