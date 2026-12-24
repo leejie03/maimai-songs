@@ -1,6 +1,7 @@
-# maimai DX songs
+# maitools
 
-A searchable list of every maimai DX chart and its levels: https://leejie03.github.io/maimai-songs/
+maimai DX tools: a searchable list of every chart and its levels, and a DX rating calculator.
+https://leejie03.github.io/maitools/
 
 - Song data comes from SEGA's official Japanese song list. Utage charts are left out.
 - "CN" shows whether a chart is on the Chinese server, based on the diving-fish song list.

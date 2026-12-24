@@ -830,6 +830,7 @@
       const ranges = { range1: fullRange(), range2: fullRange() };
 
       // Remember the level selections in localStorage: [range1 min, max, range2 min, max].
+      // Keys keep the project's old name, so saved ranges and bookmarks carry over.
       const RANGES_KEY = 'maimai-songs:ranges';
       function saveRanges() {
         const values = RANGE_IDS.flatMap((id) => [ranges[id].min, ranges[id].max]);
