@@ -1417,7 +1417,8 @@
           const level = row.levels[d];
           // Internal level under the pill, when it is known exactly (blank otherwise).
           const ds = row.ds[d];
-          const inner = `<span class="ds">${ds ? ds.toFixed(1) : '&nbsp;'}</span>`;
+          // An empty slot gets no line, so its "–" stays centred in the row.
+          const inner = level ? `<span class="ds">${ds ? ds.toFixed(1) : '&nbsp;'}</span>` : '';
           return `<td class="lv" data-label="${label}"><span class="pill ${d}${level ? '' : ' empty'}">${level ? esc(level) : '–'}</span>${inner}</td>`;
         }).join('');
         const type = `<span class="tag ${row.type}">${row.type}</span>`;
