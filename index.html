@@ -116,12 +116,13 @@
       /* The band behind the centre option; the list is transparent over it */
       .wheel-box {
         position: relative;
+        --opt: 40px; /* one option, the same with a mouse or a finger */
       }
       .wheel-box::before {
         content: '';
         position: absolute;
         inset: 50% 0 auto;
-        height: 36px;
+        height: var(--opt);
         translate: 0 -50%;
         border-radius: 8px;
         background: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -133,8 +134,12 @@
         width: 100%;
         min-width: 0;
         height: 180px;
-        padding: 72px 0;
-        overflow-y: auto;
+        padding: calc((180px - var(--opt)) / 2) 0;
+        /* The tilted options are drawn a little wider than the wheel: without overflow-x a
+           diagonal swipe can roll it sideways. */
+        overflow: hidden auto;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         border: 0;
@@ -146,7 +151,8 @@
         display: none;
       }
       .wheel [role='option'] {
-        height: 36px;
+        height: var(--opt);
+        min-height: 0; /* web.css gives touch screens 44px options */
         padding: 0;
         scroll-snap-align: center;
         background: none;
@@ -856,6 +862,20 @@
           }, 50);
       }
 
+      // A tiny haptic tick as each level passes the centre of a wheel. Android has vibrate();
+      // Safari on iOS 18+ plays one when a switch checkbox toggles, so a hidden one is clicked.
+      // Elsewhere nothing happens.
+      const tick = (() => {
+        if (navigator.vibrate) return () => navigator.vibrate(8);
+        const label = document.createElement('label');
+        label.hidden = true;
+        label.setAttribute('aria-hidden', 'true');
+        label.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+        label.addEventListener('click', (event) => event.stopPropagation());
+        document.body.append(label);
+        return () => label.click();
+      })();
+
       RANGE_IDS.forEach(showRange);
       customElements.whenDefined('ui-listbox').then(() => {
         for (const wheel of document.querySelectorAll('.wheel')) {
@@ -867,7 +887,10 @@
             if (event.detail.value != null) setRangeEnd(id, end, event.detail.value);
           });
           bindScrollPicker(wheel, {
-            onSelect: (index) => setRangeEnd(id, end, WHEEL_VALUES[index]),
+            onSelect: (index) => {
+              tick();
+              setRangeEnd(id, end, WHEEL_VALUES[index]);
+            },
           });
         }
       });
