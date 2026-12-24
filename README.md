@@ -16,6 +16,6 @@ https://leejie03.github.io/maitools/
 
 `shared.js` and `shared.css` hold the code and styles both pages use.
 
-A GitHub Actions workflow (`.github/workflows/update-data.yml`) downloads both lists into `data/` every day, and rebuilds `data/jp.json` from DXRating and arcade-songs.
+A GitHub Actions workflow (`.github/workflows/update-data.yml`) downloads both lists into `data/` every day, and rebuilds `data/jp.json` from DXRating and arcade-songs. To update the data locally, run `sh scripts/update-data.sh` (the workflow runs the same script).
 
 To preview locally: `python3 -m http.server`, then open http://localhost:8000.
