@@ -100,6 +100,92 @@
       .range-btn.off .range-label {
         color: var(--muted);
       }
+      /* With a mouse the range is two dropdowns in a box like the button; touch screens keep
+         the button and its wheels. */
+      .range-inline {
+        display: none;
+        align-items: center;
+        gap: 0.15rem;
+        height: 36px;
+        padding: 0 0.25rem 0 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        font-variant-numeric: tabular-nums;
+      }
+      .range-inline:focus-within {
+        border-color: var(--accent);
+      }
+      .range-inline .dot {
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 50%;
+        flex: none;
+        margin-right: 0.3rem;
+      }
+      .range-inline .sep {
+        margin: 0 0.15rem;
+        color: var(--muted);
+      }
+      .lv-combo {
+        display: flex;
+        flex: none;
+        align-items: center;
+      }
+      /* web.css tucks the arrow inside the input's end with a negative margin; this input is
+         too narrow for that, so the arrow follows it. */
+      .lv-combo > ui-combobox-input {
+        flex: none;
+      }
+      .lv-combo [data-slot='combobox-content'] {
+        min-width: 5rem;
+      }
+      .lv-combo input {
+        width: 2.6em;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        font-size: 16px;
+        text-align: center;
+        outline: none;
+      }
+      .lv-combo input:focus {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+      .range-inline.off .lv-combo input:not(:focus) {
+        color: var(--muted);
+      }
+      .lv-combo [data-slot='combobox-trigger'] button,
+      .lv-combo button {
+        width: 18px;
+        height: 30px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--muted);
+      }
+      .range-inline .range-clear {
+        width: 26px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .range-inline {
+          display: flex;
+        }
+        .ranges > ui-popover {
+          display: none;
+        }
+      }
       .range-panel {
         padding: 0.8rem;
         width: 15rem;
@@ -587,6 +673,9 @@
           flex: 1;
           min-width: 0;
         }
+        .range-inline {
+          flex: 1;
+        }
         .range-btn {
           width: 100%;
           min-width: 0;
@@ -795,8 +884,7 @@
         JACKET_URL,
         levelValue,
         key,
-        kanaToRomaji,
-        looseRomaji,
+        romajiKeys,
         romajiQuery,
         trackHeaderHeight,
       } from './shared.js';
@@ -885,8 +973,29 @@
         <ui-popover-close><button data-variant="solid">Done</button></ui-popover-close>
       </div>
     </ui-popover-content>`;
+        // With a mouse: the same range as two dropdowns you can type into (13, then Enter).
+        const combo = (end, label) => `
+      <ui-combobox class="lv-combo" data-range="${id}" data-end="${end}" filter="startsWith" auto-highlight="always">
+        <ui-combobox-input><input aria-label="Range ${n} ${label.toLowerCase()}" spellcheck="false" autocomplete="off" /></ui-combobox-input>
+        <ui-combobox-trigger><button tabindex="-1" aria-label="Show levels"></button></ui-combobox-trigger>
+        <ui-combobox-content hidden>
+          <ui-combobox-list>
+            ${LEVEL_ASC.map((v) => `<ui-combobox-item value="${v}" label="${LEVEL_LABEL[v]}">${LEVEL_LABEL[v]}</ui-combobox-item>`).join('')}
+          </ui-combobox-list>
+        </ui-combobox-content>
+      </ui-combobox>`;
+        document.getElementById(id).insertAdjacentHTML(
+          'beforebegin',
+          `<div class="range-inline" id="${id}-inline" role="group" aria-label="Range ${n} levels">
+      <span class="dot" style="background:var(--r${n})"></span>${combo('min', 'From')}<span class="sep">〜</span>${combo('max', 'To')}
+      <button class="range-clear" data-range="${id}" aria-label="Range ${n}: any level" hidden>×</button>
+    </div>`,
+        );
       }
+      const LEVEL_ASC = [...WHEEL_VALUES].reverse();
       RANGE_IDS.forEach((id, i) => buildRange(id, i + 1));
+      const comboFor = (id, end) =>
+        document.querySelector(`.lv-combo[data-range="${id}"][data-end="${end}"]`);
 
       const wheelFor = (id, end) =>
         document.querySelector(`.wheel[data-range="${id}"][data-end="${end}"]`);
@@ -901,6 +1010,9 @@
         }
         button.querySelector('.range-label .now').innerHTML = html;
         button.classList.toggle('off', !range);
+        const inline = document.getElementById(`${id}-inline`);
+        inline.classList.toggle('off', !range);
+        inline.querySelector('.range-clear').hidden = !range;
       }
 
       // The single place a range end changes: from a wheel, a button or a reset.
@@ -908,6 +1020,8 @@
       function setRangeEnd(id, end, value) {
         const wheel = wheelFor(id, end);
         if (wheel && wheel.value !== value) wheel.value = value; // the wheel glides to it
+        const combo = comboFor(id, end);
+        if (combo && combo.value !== value) combo.value = value;
         if (ranges[id][end] === value) return;
         ranges[id][end] = value;
         const { min, max } = ranges[id];
@@ -975,6 +1089,19 @@
               setRangeEnd(id, end, WHEEL_VALUES[index]);
             },
           });
+        }
+      });
+      customElements.whenDefined('ui-combobox').then(() => {
+        for (const combo of document.querySelectorAll('.lv-combo')) {
+          const { range: id, end } = combo.dataset;
+          combo.value = ranges[id][end];
+          combo.addEventListener('valuechange', (event) => {
+            if (event.detail.value != null) setRangeEnd(id, end, event.detail.value);
+          });
+          // Typing replaces the level shown, and a click opens the list.
+          const input = combo.querySelector('input');
+          input.addEventListener('focus', () => input.select());
+          input.addEventListener('click', () => (combo.open = true));
         }
       });
       document.querySelector('.ranges').addEventListener('click', (event) => {
@@ -1189,7 +1316,7 @@
               kana: showKana,
               cn: cn.has(key(song.title) + '\t' + cnType),
               search: key(song.title + ' ' + song.artist + ' ' + kana),
-              romaji: [true, false].map((drop) => looseRomaji(kanaToRomaji(kana), drop)).join('|'),
+              romaji: romajiKeys(kana, song.artist),
             });
           }
         }

@@ -5,8 +5,8 @@ https://leejie03.github.io/maitools/
 
 - Song data comes from SEGA's official Japanese song list. Utage charts are left out.
 - "CN" shows whether a chart is on the Chinese server, based on the diving-fish song list.
-- The level range filter shows charts that have one difficulty in each range. Levels are picked on wheels built with [ui-sdk](https://ui-sdk.dev) (Popover, Listbox and `bindScrollPicker`).
-- Search matches titles, artists and SEGA's sort reading, also in romaji or kana (`hanato`, `tizyou` = `chijou`).
+- The level range filter shows charts that have one difficulty in each range. With a mouse, levels are picked from dropdowns you can type into (Combobox); on touch screens, on wheels (Popover, Listbox and `bindScrollPicker`). Both are built with [ui-sdk](https://ui-sdk.dev).
+- Search matches titles, artists and SEGA's sort reading, also in romaji or kana (`hanato`, `tizyou` = `chijou`). Artists match in romaji too (`kameria` finds かめりあ and Camellia).
 - Cover images load from SEGA's maimai DX NET site (they are not stored in this repo).
 - Bookmarks and level selections are saved in your browser. Bookmarks mode shows every bookmark; ones outside the level ranges show without range dots.
 - `rating.html` (the bar-chart icon under each song's star) shows the DX rating each rank (AAA to SSS+) gives on a chart: internal level × achievement × rank factor, rounded down. Internal levels come from diving-fish, and are only used where the CN level matches JP's. Other charts show the range their shown level allows.
