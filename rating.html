@@ -579,8 +579,7 @@
         JACKET_URL,
         levelValue,
         key,
-        kanaToRomaji,
-        looseRomaji,
+        romajiKeys,
         romajiQuery,
         trackHeaderHeight,
       } from './shared.js';
@@ -660,7 +659,7 @@
               image: song.image_url || '',
               charts,
               search: key(song.title + ' ' + song.artist + ' ' + kana),
-              romaji: [true, false].map((drop) => looseRomaji(kanaToRomaji(kana), drop)).join('|'),
+              romaji: romajiKeys(kana, song.artist),
             });
           }
         }

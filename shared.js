@@ -171,6 +171,12 @@ export function looseRomaji(text, dropSmallTsu = false) {
     .replace(/ou/g, 'o')
     .replace(/ei/g, 'e'); // long vowels, double consonants
 }
+// What romaji searches match: each text (the title's reading, the artist) in both
+// spellings, kept apart so a query can't run from one into the next. Artists have no
+// reading in the data, but their kana converts as it is (かめりあ = kameria) and kanji drop out.
+export function romajiKeys(...texts) {
+  return texts.flatMap((text) => [true, false].map((drop) => looseRomaji(kanaToRomaji(text), drop))).join('|');
+}
 // Only for queries in romaji or kana; anything with kanji is left to the plain search.
 export const ROMAJI_QUERY = /^[\p{Script=Hiragana}\p{Script=Katakana}ーa-z0-9\s'’-]+$/iu;
 export function romajiQuery(query) {
