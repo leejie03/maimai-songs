@@ -232,19 +232,64 @@
           border-color: var(--muted);
         }
       }
+      /* ☆ and CN: chips like the buttons, over a hidden real checkbox (keys and screen
+         readers still work). On, they fill with their colour. */
       .check {
+        --on: var(--accent);
+        position: relative;
         display: flex;
         align-items: center;
-        gap: 0.3rem;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--muted);
+        font-weight: 600;
         cursor: pointer;
         user-select: none;
         white-space: nowrap;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          color 0.15s;
       }
       .check input {
-        width: 18px;
-        height: 18px;
+        position: absolute;
+        inset: 0;
         margin: 0;
-        accent-color: var(--accent);
+        opacity: 0;
+        cursor: pointer;
+      }
+      .check:has(input:checked) {
+        border-color: var(--on);
+        background: color-mix(in srgb, var(--on) 18%, var(--card));
+        color: color-mix(in srgb, var(--on) var(--mix-amount), var(--mix-to));
+      }
+      .check:has(input:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .check.bm-check {
+        --on: #f5b301;
+        padding: 0 0.55rem;
+        font-size: 1.1rem;
+      }
+      .check.bm-check .star-icon::before {
+        content: '☆';
+      }
+      .check.bm-check:has(input:checked) .star-icon::before {
+        content: '★';
+      }
+      .check.cn-check {
+        --on: var(--basic);
+      }
+      @media (hover: hover) {
+        .check:hover {
+          border-color: var(--muted);
+        }
       }
 
       /* Table */
@@ -524,9 +569,6 @@
           border: 0;
         }
       }
-      .check .star-icon {
-        color: #f5b301;
-      }
 
       /* Phones and narrow windows: each chart becomes a card */
       @media (max-width: 860px) {
@@ -700,10 +742,12 @@
             placeholder="Search songs"
             aria-label="Search title, artist or reading"
           />
-          <label class="check" title="Bookmarked only"
-            ><input id="bmOnly" type="checkbox" /> <span class="star-icon">★</span></label
+          <label class="check bm-check" title="Bookmarked only"
+            ><input id="bmOnly" type="checkbox" aria-label="Bookmarked only" /><span class="star-icon" aria-hidden="true"></span
+          ></label>
+          <label class="check cn-check" title="On CN only"
+            ><input id="cnOnly" type="checkbox" aria-label="On CN only" />CN</label
           >
-          <label class="check" title="On CN only"><input id="cnOnly" type="checkbox" /> CN</label>
           <button id="reset">Reset</button>
         </div>
       </div>
