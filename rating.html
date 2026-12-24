@@ -730,10 +730,11 @@
 
       // Layout only; the rating scale (y) comes with each chart's state.
       function graphGeo(width) {
-        // Narrow graphs: 0.5% is too thin for a rank name, so those names go on two staggered rows.
+        // Narrow graphs: 0.5% is too thin for a rank name, so the names are tilted.
         const narrow = (width - 42) / 14 < 32;
-        // r: room for half of the last x label ("101%", or "101" when narrow).
-        const m = { l: 34, r: narrow ? 10 : 15, t: narrow ? 34 : 22, b: 22 };
+        // r: room for half of the last x label ("101%", or "101" when narrow), or for the
+        // tilted "SSS+" running past the right edge.
+        const m = { l: 34, r: narrow ? 22 : 15, t: narrow ? 34 : 22, b: 22 };
         const h = width < 500 ? 250 : 290;
         const plot = width - m.l - m.r;
         const x = (a) => m.l + ((Math.min(Math.max(a, A_MIN), A_MAX) - A_MIN) / (A_MAX - A_MIN)) * plot;
@@ -800,11 +801,12 @@
           const x0 = g.x(BOUNDS[i]),
             zw = g.x(BOUNDS[i + 1]) - x0;
           if (i % 2) fixed += `<rect class="zone-alt" x="${f(x0)}" y="${g.m.t}" width="${f(zw)}" height="${g.h - g.m.t - g.m.b}"/>`;
-          // SS+, SSS and SSS+ are only 0.5% wide: on narrow graphs their names alternate
-          // between two rows so they don't run into each other.
-          const thin = g.narrow && zw < name.length * 7 + 4;
-          const ty = thin && i % 2 === 0 ? g.m.t - 19 : g.m.t - 7;
-          fixed += `<text class="zone" x="${f(x0 + zw / 2)}" y="${ty}" text-anchor="middle">${name}</text>`;
+          // SS+, SSS and SSS+ are only 0.5% wide: on narrow graphs every name is tilted 45°,
+          // rising from its zone's centre, so they don't run into each other.
+          const cx = x0 + zw / 2;
+          fixed += g.narrow
+            ? `<text class="zone" x="${f(cx - 3)}" y="${g.m.t - 5}" transform="rotate(-45 ${f(cx - 3)} ${g.m.t - 5})">${name}</text>`
+            : `<text class="zone" x="${f(cx)}" y="${g.m.t - 7}" text-anchor="middle">${name}</text>`;
         });
         for (let a = A_MIN; a <= A_MAX; a++) {
           fixed += `<text x="${f(g.x(a))}" y="${g.h - 6}" text-anchor="middle">${a}${g.narrow ? '' : '%'}</text>`;
