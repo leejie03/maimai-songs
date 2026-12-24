@@ -36,6 +36,16 @@ export function levelValue(level) {
 }
 export const key = (t) => t.normalize('NFKC').trim().toLowerCase();
 
+// Song text with kana or kanji, wrapped in lang="ja" so kanji take their Japanese shapes
+// (a Chinese-language phone would otherwise draw some, like 直 or 骨, the Chinese way).
+// Latin-only text is left alone: on Windows, lang="ja" would switch it to the Japanese font.
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const jaText = (s) =>
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s)
+    ? `<span lang="ja">${escapeHtml(s)}</span>`
+    : escapeHtml(s);
+
 // Internal levels (譜面定数). Returns lookup(song, prefix, type, cnType) -> five values
 // (basic to re:master), each a number or null when not known exactly.
 // 1. JP values from data/jp.json (DXRating, see scripts/jp_levels.py), while the JP level

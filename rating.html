@@ -581,6 +581,7 @@
         JACKET_URL,
         levelValue,
         key,
+        jaText,
         internalLevels,
         romajiKeys,
         romajiQuery,
@@ -685,8 +686,8 @@
           : `<span class="cover"></span>`;
         return (
           `<div class="song">${cover}<div class="song-text">` +
-          `<div class="title">${esc(row.title)}<span class="tag ${row.type}">${row.type}</span></div>` +
-          `<div class="artist">${esc(row.artist)}</div></div></div>`
+          `<div class="title">${jaText(row.title)}<span class="tag ${row.type}">${row.type}</span></div>` +
+          `<div class="artist">${jaText(row.artist)}</div></div></div>`
         );
       }
 

@@ -921,6 +921,7 @@
         JACKET_URL,
         levelValue,
         key,
+        jaText,
         internalLevels,
         romajiKeys,
         romajiQuery,
@@ -1446,8 +1447,8 @@
         tr.innerHTML =
           `<td class="song"><div class="song-wrap"><span class="cover">${cover}</span><div class="song-text">` +
           `<div class="meta"><span>${esc(row.categoryShort)}</span>${cnText}</div>` +
-          `${row.kana ? `<div class="kana">${esc(row.kana)}</div>` : ''}` +
-          `<div class="title">${esc(row.title)}${type}</div><div class="artist">${esc(row.artist)}</div></div></div></td>` +
+          `${row.kana ? `<div class="kana" lang="ja">${esc(row.kana)}</div>` : ''}` +
+          `<div class="title">${jaText(row.title)}${type}</div><div class="artist">${jaText(row.artist)}</div></div></div></td>` +
           `<td class="cat">${esc(row.category)}</td>${levels}<td class="cn">${cnMark}</td>` +
           `<td class="bmc"><button class="star" data-id="${esc(row.id)}"></button>` +
           `<a class="rate" href="rating.html#${encodeURIComponent(`${row.type}:${row.title}`)}" title="DX rating" aria-label="DX rating for ${esc(row.title)}">${RATE_ICON}</a></td>`;
