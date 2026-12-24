@@ -1367,13 +1367,26 @@
         document.documentElement.style.setProperty('--filters-h', filters.offsetHeight + 'px');
       }).observe(filters);
 
+      // The CN filter is remembered per browser, like the ranges and bookmarks.
+      const CN_KEY = 'maimai-songs:cnOnly';
+      const cnOnlyBox = document.getElementById('cnOnly');
+      const saveCnOnly = () => {
+        try {
+          localStorage.setItem(CN_KEY, cnOnlyBox.checked ? '1' : '');
+        } catch {}
+      };
+      try {
+        cnOnlyBox.checked = localStorage.getItem(CN_KEY) === '1';
+      } catch {}
       filters.addEventListener('input', (event) => {
+        if (event.target === cnOnlyBox) saveCnOnly();
         if (event.target.matches('#search, #cnOnly, #bmOnly')) render();
       });
       document.getElementById('reset').addEventListener('click', () => {
         resetRanges();
         document.getElementById('search').value = '';
-        document.getElementById('cnOnly').checked = false;
+        cnOnlyBox.checked = false;
+        saveCnOnly();
         document.getElementById('bmOnly').checked = false;
         render();
       });

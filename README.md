@@ -9,7 +9,7 @@ https://leejie03.github.io/maitools/
 - The level range filter shows charts that have one difficulty in each range. With a mouse, levels are picked from dropdowns you can type into (Combobox); on touch screens, on wheels (Popover, Listbox and `bindScrollPicker`). Both are built with [ui-sdk](https://ui-sdk.dev).
 - Search matches titles, artists and SEGA's sort reading, also in romaji or kana (`hanato`, `tizyou` = `chijou`). Artists match in romaji too (`kameria` finds かめりあ and Camellia).
 - Cover images load from SEGA's maimai DX NET site (they are not stored in this repo).
-- Bookmarks and level selections are saved in your browser. Bookmarks mode shows every bookmark; ones outside the level ranges show without range dots.
+- Bookmarks, level selections and the CN filter are saved in your browser. Bookmarks mode shows every bookmark; ones outside the level ranges show without range dots.
 - `rating.html` (the bar-chart icon under each song's star) shows the DX rating each rank (AAA to SSS+) gives on a chart: internal level × achievement × rank factor, rounded down. Internal levels come from diving-fish, and are only used where the CN level matches JP's. Other charts show the range their shown level allows.
   Pick a difficulty to see its curve (rating against achievement, animated when switching) and its value at each rank. A second card works the other way round: enter a target rating to see the lowest achievement each internal level needs for it, and the lowest level at each rank. Choosing a song starts it at what that chart gives at 97%. The page also explains the formula at the bottom (math drawn with [KaTeX](https://katex.org), loaded only when that part is scrolled to).
 
