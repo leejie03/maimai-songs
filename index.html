@@ -1165,6 +1165,9 @@
 
       let ROWS = [];
       let DATA_DATE = null;
+      // 2026.12.23 (local time)
+      const ymd = (d) =>
+        [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('.');
 
       // Load a cover only when its row is within 600px of the screen,
       // so the page does not download ~1,600 images at once.
@@ -1254,7 +1257,7 @@
         tbody.querySelectorAll('.cover img[data-src]').forEach((img) => coverObserver.observe(img));
         document.getElementById('status').textContent =
           `${shown.length} of ${ROWS.length} charts` +
-          (DATA_DATE ? ` · data updated ${DATA_DATE.toLocaleDateString()}` : '');
+          (DATA_DATE ? ` · data updated ${ymd(DATA_DATE)}` : '');
       }
 
       // Bar-chart icon for the link to the chart's rating table.
