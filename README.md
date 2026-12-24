@@ -9,7 +9,7 @@ A searchable list of every maimai DX chart and its levels: https://leejie03.gith
 - Cover images load from SEGA's maimai DX NET site (they are not stored in this repo).
 - Bookmarks and level selections are saved in your browser. Bookmarks mode shows every bookmark; ones outside the level ranges show without range dots.
 - `rating.html` (the bar-chart icon under each song's star) shows the DX rating each rank (AAA to SSS+) gives on a chart: internal level × achievement × rank factor, rounded down. Internal levels come from diving-fish, and are only used where the CN level matches JP's. Other charts show the range their shown level allows.
-  Pick a difficulty to see its curve (rating against achievement, animated when switching) and its value at each rank. The page also explains the formula at the bottom (math drawn with [KaTeX](https://katex.org), loaded only when that part is scrolled to).
+  Pick a difficulty to see its curve (rating against achievement, animated when switching) and its value at each rank. A second card works the other way round: enter a target rating to see the lowest achievement each internal level needs for it, and the lowest level at each rank. Choosing a song starts it at what that chart gives at 97%. The page also explains the formula at the bottom (math drawn with [KaTeX](https://katex.org), loaded only when that part is scrolled to).
 
 `shared.js` and `shared.css` hold the code and styles both pages use.
 
