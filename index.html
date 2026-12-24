@@ -919,14 +919,29 @@
         for (const id of ids) for (const [end] of ENDS) setRangeEnd(id, end, fullRange()[end]);
       }
 
-      // Re-rendering ~1,600 rows on every wheel tick is wasteful: at most every 50ms.
-      let renderPending = 0;
+      // While a range's wheels are open only its button label follows them: the list is
+      // filtered once, when the popover has closed. Other changes (Reset) render at once,
+      // batched so a reset of four ends renders one time.
+      let renderPending = false,
+        renderOnClose = false;
+      const choosingRange = () => RANGE_IDS.some((id) => document.getElementById(id).open);
       function scheduleRender() {
-        if (!renderPending)
-          renderPending = setTimeout(() => {
-            renderPending = 0;
+        if (choosingRange()) renderOnClose = true;
+        else if (!renderPending) {
+          renderPending = true;
+          queueMicrotask(() => {
+            renderPending = false;
             render();
-          }, 50);
+          });
+        }
+      }
+      for (const id of RANGE_IDS) {
+        document.getElementById(id).addEventListener('openchangecomplete', () => {
+          if (renderOnClose && !choosingRange()) {
+            renderOnClose = false;
+            render();
+          }
+        });
       }
 
       // A tiny haptic tick as each level passes the centre of a wheel. Android has vibrate();
