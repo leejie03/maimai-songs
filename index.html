@@ -513,6 +513,23 @@
       .credits a {
         color: inherit;
       }
+      /* Spacers standing in for the rows of the list that aren't drawn */
+      tbody tr.pad,
+      tbody tr.pad td {
+        display: block;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      @media (min-width: 861px) {
+        tbody tr.pad {
+          display: table-row;
+        }
+        tbody tr.pad td {
+          display: table-cell;
+        }
+      }
       td.lv .ds {
         display: block;
         margin-top: 0.15rem;
@@ -1060,7 +1077,7 @@
           renderPending = true;
           queueMicrotask(() => {
             renderPending = false;
-            render();
+            render({ keep: true });
           });
         }
       }
@@ -1068,7 +1085,7 @@
         document.getElementById(id).addEventListener('openchangecomplete', () => {
           if (renderOnClose && !choosingRange()) {
             renderOnClose = false;
-            render();
+            render({ keep: true });
           }
         });
       }
@@ -1205,7 +1222,142 @@
         document.getElementById('bmInfo').hidden = bookmarks.size === 0;
       }
 
-      function render() {
+      // The list is virtualized: only the rows on screen (and 800px either side) are in the
+      // page, between two spacers as tall as the rows they stand for. A page holding all
+      // ~1,600 rows (~57,000 elements) was slow to restyle, and opening a range sheet restyles
+      // the whole page (the sheet makes it inert and locks its scrolling), so the sheet
+      // stuttered on phones. Row heights start as an estimate and are measured once drawn;
+      // the row at the top of the screen stays put while they change.
+      const tbody = document.getElementById('rows');
+      const pad = () => {
+        const tr = document.createElement('tr');
+        tr.className = 'pad';
+        tr.setAttribute('aria-hidden', 'true');
+        tr.innerHTML = '<td colspan="9"></td>';
+        return tr;
+      };
+      const topPad = pad(),
+        bottomPad = pad();
+      const OVERSCAN = 800;
+      let matched = [], // { row, h1, h2, marked } for each matching row, in list order
+        offsets = [0], // offsets[i]: top of row i from the list's top; offsets[n]: list height
+        first = 0, // rows [first, last) are drawn
+        last = 0;
+      const heights = new Map(); // row id -> measured height, with the gap below it
+      const estimate = () => (cardView.matches ? 172 : 64);
+
+      function layoutOffsets() {
+        offsets = [0];
+        for (const { row } of matched) offsets.push(offsets.at(-1) + (heights.get(row.id) ?? estimate()));
+      }
+      // Index of the first row ending below y.
+      function rowAt(y) {
+        let lo = 0,
+          hi = matched.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (offsets[mid + 1] <= y) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+      const listTop = () => topPad.getBoundingClientRect().top + scrollY;
+      // The bottom of the pinned title row and filter bar (and the table header).
+      const pinnedBottom = () =>
+        cardView.matches
+          ? filters.getBoundingClientRect().bottom
+          : document.querySelector('thead th').getBoundingClientRect().bottom; // the cells stick
+
+      function decorate({ row, h1, h2, marked }) {
+        // Rows are built once and reused, so loaded covers stay put (no flashing).
+        const el = (row.el ||= buildRow(row));
+        DIFFS.forEach(([d], i) => {
+          const in1 = !!h1 && h1.includes(d),
+            in2 = !!h2 && h2.includes(d);
+          const pill = el.pills[i].classList;
+          pill.toggle('hit', in1 || in2);
+          pill.toggle('hit1', in1);
+          pill.toggle('hit2', in2);
+        });
+        showBookmark(el.querySelector('.star'), marked);
+        const img = el.querySelector('.cover img[data-src]');
+        if (img) coverObserver.observe(img);
+        return el;
+      }
+
+      function setPads() {
+        topPad.firstChild.style.height = offsets[first] + 'px';
+        bottomPad.firstChild.style.height = offsets[matched.length] - offsets[last] + 'px';
+      }
+
+      // Draw the rows in view. force: the matched rows changed.
+      function update(force = false) {
+        if (!matched.length) return;
+        const top = scrollY - listTop() - OVERSCAN;
+        // At least one row, also when the page is briefly scrolled past a list that got shorter.
+        const a = Math.min(rowAt(Math.max(0, top)), matched.length - 1),
+          b = Math.max(a + 1, Math.min(matched.length, rowAt(top + innerHeight + 2 * OVERSCAN) + 1));
+        if (!force && a === first && b === last) return;
+        first = a;
+        last = b;
+        const els = matched.slice(a, b).map(decorate);
+        setPads();
+        tbody.replaceChildren(topPad, ...els, bottomPad);
+        // Measure the drawn rows. A row above the screen that turns out taller or shorter
+        // would move everything below it, so scroll by the same amount.
+        const edge = pinnedBottom();
+        const anchor = els.find((el) => el.getBoundingClientRect().bottom > edge);
+        const before = anchor?.getBoundingClientRect().top;
+        const gap = parseFloat(getComputedStyle(els[0]).marginBottom) || 0;
+        let changed = false;
+        els.forEach((el, i) => {
+          const h = el.getBoundingClientRect().height + gap,
+            id = matched[a + i].row.id;
+          if (Math.abs((heights.get(id) ?? -1) - h) > 0.5) {
+            heights.set(id, h);
+            changed = true;
+          }
+        });
+        if (changed) {
+          layoutOffsets();
+          setPads();
+          if (anchor) scrollBy(0, anchor.getBoundingClientRect().top - before);
+        }
+      }
+      let updateQueued = false;
+      const queueUpdate = () => {
+        if (updateQueued) return;
+        updateQueued = true;
+        requestAnimationFrame(() => {
+          updateQueued = false;
+          update();
+        });
+      };
+      addEventListener('scroll', queueUpdate, { passive: true });
+      let lastWidth = innerWidth;
+      addEventListener('resize', () => {
+        if (innerWidth === lastWidth) return queueUpdate(); // e.g. the phone's toolbar
+        lastWidth = innerWidth;
+        heights.clear(); // text wraps differently now
+        layoutOffsets();
+        update(true);
+      });
+
+      // Where the list is: the song at the top of the screen and how far down it sits.
+      function topSong() {
+        const edge = pinnedBottom();
+        for (let i = first; i < last; i++) {
+          const el = matched[i].row.el;
+          const r = el?.isConnected && el.getBoundingClientRect();
+          if (r && r.bottom > edge) return { order: matched[i].row.order, y: r.top };
+        }
+        return null;
+      }
+
+      // keep: keep the song at the top of the screen where it is (or the next one still
+      // listed), e.g. when CN is turned on. Otherwise a new search starts at the top.
+      function render({ keep = false } = {}) {
+        const anchor = keep && scrollY > 0 ? topSong() : null;
         const r1 = readRange('range1'),
           r2 = readRange('range2');
         const search = key(document.getElementById('search').value);
@@ -1231,30 +1383,26 @@
             if (!bmOnly) continue;
             h1 = h2 = null;
           }
-
-          // Rows are built once and reused, so loaded covers stay put (no flashing).
-          const el = (row.el ||= buildRow(row));
-          DIFFS.forEach(([d], i) => {
-            const in1 = !!h1 && h1.includes(d),
-              in2 = !!h2 && h2.includes(d);
-            const pill = el.pills[i].classList;
-            pill.toggle('hit', in1 || in2);
-            pill.toggle('hit1', in1);
-            pill.toggle('hit2', in2);
-          });
-          showBookmark(el.querySelector('.star'), marked);
-          shown.push(el);
+          shown.push({ row, h1, h2, marked });
         }
-        const tbody = document.getElementById('rows');
-        if (shown.length) tbody.replaceChildren(...shown);
+        matched = shown;
+        layoutOffsets();
+        if (anchor) {
+          let i = matched.findIndex(({ row }) => row.order >= anchor.order);
+          if (i < 0) i = matched.length - 1;
+          if (i >= 0) scrollTo(0, listTop() + offsets[i] - anchor.y);
+        } else if (!keep) {
+          // Back to the top of the list, if it was scrolled past.
+          const y = listTop() - pinnedBottom() + Math.min(0, filters.getBoundingClientRect().top);
+          if (scrollY > y) scrollTo(0, Math.max(0, y));
+        }
+        if (shown.length) update(true);
         else
           tbody.innerHTML = `<tr><td class="empty-state" colspan="9">${
             bmOnly && !bookmarks.size
               ? 'No bookmarks yet. Tap ☆ next to a song to bookmark it.'
               : 'No charts match these filters.'
           }</td></tr>`;
-        coverObserver.disconnect();
-        tbody.querySelectorAll('.cover img[data-src]').forEach((img) => coverObserver.observe(img));
         document.getElementById('status').textContent =
           `${shown.length} of ${ROWS.length} charts` +
           (DATA_DATE ? ` · data updated ${ymd(DATA_DATE)}` : '');
@@ -1382,6 +1530,7 @@
           }
           return 0;
         });
+        ROWS.forEach((row, i) => (row.order = i));
         render();
       }
 
@@ -1404,7 +1553,8 @@
       } catch {}
       filters.addEventListener('input', (event) => {
         if (event.target === cnOnlyBox) saveCnOnly();
-        if (event.target.matches('#search, #cnOnly, #bmOnly')) render();
+        if (event.target.matches('#cnOnly, #bmOnly')) render({ keep: true });
+        if (event.target.id === 'search') render();
       });
       document.getElementById('reset').addEventListener('click', () => {
         resetRanges();
@@ -1451,7 +1601,7 @@
         if (marked) bookmarks.add(id);
         else bookmarks.delete(id);
         saveBookmarks();
-        if (document.getElementById('bmOnly').checked) return render(); // the row may need to disappear
+        if (document.getElementById('bmOnly').checked) return render({ keep: true }); // the row may need to go
         // Update just this row, so the page does not jump.
         showBookmark(button, marked);
         button.classList.remove('pop');
@@ -1475,7 +1625,7 @@
           bookmarks = new Set();
         }
         showBookmarkCount();
-        render();
+        render({ keep: true });
       });
 
       showBookmarkCount();
