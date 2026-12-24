@@ -563,9 +563,11 @@
           \text{DX rating} = \sum_{\text{best 35 old}} r \; + \sum_{\text{best 15 new}} r
         </div>
         <p class="note">
-          Internal levels on this page come from the diving-fish (CN) song list. They are only used
-          where the CN shown level is the same as JP's. Other charts show the range their shown level
-          allows.
+          Internal levels come from
+          <a href="https://dxrating.net" target="_blank" rel="noopener">DXRating</a> (JP), checked
+          against <a href="https://arcade-songs.zetaraku.dev/maimai/" target="_blank" rel="noopener">arcade-songs</a>.
+          Where those don't know a chart, the diving-fish (CN) value is used if the CN level is the
+          same as JP's. Other charts show the range their shown level allows.
         </p>
       </section>
     </div>
@@ -579,6 +581,7 @@
         JACKET_URL,
         levelValue,
         key,
+        internalLevels,
         romajiKeys,
         romajiQuery,
         trackHeaderHeight,
@@ -626,29 +629,31 @@
           if (!res.ok) throw new Error(`${url}: ${res.status}`);
           return res.json();
         };
-        let songs, cnList;
+        let songs, cnList, jp;
         try {
-          [songs, cnList] = await Promise.all([get('data/sega.json'), get('data/cn.json')]);
+          // The JP internal levels are optional: without them, the CN ones are used.
+          [songs, cnList, jp] = await Promise.all([
+            get('data/sega.json'),
+            get('data/cn.json'),
+            get('data/jp.json').catch(() => null),
+          ]);
         } catch (error) {
           document.getElementById('results').textContent = 'Could not load the data: ' + error.message;
           return;
         }
-        // Internal levels come from diving-fish (the CN version). They are only used when
-        // the CN shown level matches JP's, because a different level means a different constant.
-        const cn = new Map(cnList.map((s) => [key(s.title) + '\t' + s.type, s]));
+        const internal = internalLevels(jp, cnList);
         for (const song of songs) {
           if (song.catcode === UTAGE) continue;
           const kana = song.title_kana || '';
           for (const [prefix, type, cnType] of CHART_TYPES) {
             if (!(prefix + 'mas' in song)) continue;
-            const c = cn.get(key(song.title) + '\t' + cnType);
+            const inner = internal(song, prefix, type, cnType);
             const charts = {};
             DIFFS.forEach(([d, , suffix], i) => {
               const shown = song[prefix + suffix] || '';
               if (!shown) return;
               const range = levelRange(shown);
-              let exact = c && c.level[i] === shown ? c.ds[i] : null;
-              if (!exact && range && range[0] === range[1]) exact = range[0]; // 15 is always 15.0
+              const exact = inner[i];
               charts[d] = { shown, exact, range: exact ? null : range };
             });
             ROWS.push({

@@ -22,6 +22,15 @@ jobs:
           # Do not commit a broken download.
           python3 -c "import json; [json.load(open(f)) for f in ('data/sega.json', 'data/cn.json')]"
 
+      # JP internal levels (DXRating, checked against arcade-songs and diving-fish).
+      # Optional: if a download fails, the last data/jp.json stays.
+      - name: Build JP internal levels
+        run: |
+          curl -sfL -m 60 -A "Mozilla/5.0" -o "$RUNNER_TEMP/dxdata.json" https://miruku.dxrating.net/api/v1/dxdata || exit 0
+          curl -sfL -m 60 -A "Mozilla/5.0" -o "$RUNNER_TEMP/zeta.json" https://dp4p6x0xfi5o9.cloudfront.net/maimai/data.json || true
+          python3 scripts/jp_levels.py "$RUNNER_TEMP/dxdata.json" "$RUNNER_TEMP/zeta.json" data/cn.json > "$RUNNER_TEMP/jp.json" \
+            && mv "$RUNNER_TEMP/jp.json" data/jp.json || echo "Kept the old data/jp.json."
+
       - name: Commit if changed
         run: |
           git add data

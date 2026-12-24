@@ -36,6 +36,37 @@ export function levelValue(level) {
 }
 export const key = (t) => t.normalize('NFKC').trim().toLowerCase();
 
+// Internal levels (譜面定数). Returns lookup(song, prefix, type, cnType) -> five values
+// (basic to re:master), each a number or null when not known exactly.
+// 1. JP values from data/jp.json (DXRating, see scripts/jp_levels.py), while the JP level
+//    they were given for is still the current one.
+// 2. Else diving-fish (CN), when the CN level equals JP's: a different level means a
+//    different constant.
+// 3. Level 15 is always 15.0.
+export function internalLevels(jp, cnList) {
+  const jpBy = new Map(),
+    jpByTitle = new Map();
+  for (const [title, artist, type, charts] of jp?.songs || []) {
+    jpBy.set(key(title) + '\t' + key(artist) + '\t' + type, charts);
+    const k = key(title) + '\t' + type;
+    jpByTitle.set(k, jpByTitle.has(k) ? null : charts); // null: two songs share the title
+  }
+  const cnBy = new Map(cnList.map((s) => [key(s.title) + '\t' + s.type, s]));
+  return (song, prefix, type, cnType) => {
+    const j =
+      jpBy.get(key(song.title) + '\t' + key(song.artist) + '\t' + type) ||
+      jpByTitle.get(key(song.title) + '\t' + type);
+    const c = cnBy.get(key(song.title) + '\t' + cnType);
+    return DIFFS.map(([, , suffix], i) => {
+      const shown = song[prefix + suffix] || '';
+      if (!shown) return null;
+      if (j?.[i] && j[i][0] === shown && j[i][1] !== null) return j[i][1];
+      if (c && c.level[i] === shown) return c.ds[i];
+      return levelValue(shown) >= 15 ? 15 : null;
+    });
+  };
+}
+
 // Romaji search. SEGA's sort readings use only the 46 plain katakana: no voicing
 // marks (ド→ト), no small kana (ッ→ツ, ャ→ヤ) and no ー (ドーナツ→トオナツ). So both
 // the query and the reading are reduced to one loose spelling before comparing.

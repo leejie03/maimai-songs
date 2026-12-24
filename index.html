@@ -504,6 +504,15 @@
       td.lv {
         text-align: center;
       }
+      .credits {
+        margin: 1rem 0 0.5rem;
+        font-size: 0.75rem;
+        text-align: center;
+        color: var(--muted);
+      }
+      .credits a {
+        color: inherit;
+      }
       td.lv .ds {
         display: block;
         margin-top: 0.15rem;
@@ -869,6 +878,13 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
+      <p class="credits">
+        Song data from <a href="https://maimai.sega.jp/" target="_blank" rel="noopener">SEGA</a>.
+        Internal levels from <a href="https://dxrating.net" target="_blank" rel="noopener">DXRating</a>
+        (dxrating.net), checked against
+        <a href="https://arcade-songs.zetaraku.dev/maimai/" target="_blank" rel="noopener">arcade-songs</a>
+        and <a href="https://www.diving-fish.com/maimaidx/prober/" target="_blank" rel="noopener">diving-fish</a>.
+      </p>
     </div>
 
     <script type="module">
@@ -883,6 +899,7 @@
         JACKET_URL,
         levelValue,
         key,
+        internalLevels,
         romajiKeys,
         romajiQuery,
         trackHeaderHeight,
@@ -1295,18 +1312,22 @@
           if (modified && url.includes('sega')) DATA_DATE = new Date(modified);
           return res.json();
         };
-        let songs, cnList;
+        let songs, cnList, jp;
         try {
           // Relative paths, so the page also works from a GitHub Pages project URL.
-          [songs, cnList] = await Promise.all([get('data/sega.json'), get('data/cn.json')]);
+          // The JP internal levels are optional: without them, the CN ones are used.
+          [songs, cnList, jp] = await Promise.all([
+            get('data/sega.json'),
+            get('data/cn.json'),
+            get('data/jp.json').catch(() => null),
+          ]);
         } catch (error) {
           document.getElementById('status').textContent =
             'Could not load the data: ' + error.message;
           return;
         }
-        // Internal levels come from diving-fish (the CN version). They are only used when
-        // the CN shown level matches JP's, because a different level means a different constant.
-        const cn = new Map(cnList.map((s) => [key(s.title) + '\t' + s.type, s]));
+        const onCn = new Set(cnList.map((s) => key(s.title) + '\t' + s.type));
+        const internal = internalLevels(jp, cnList);
         for (const song of songs) {
           if (song.catcode === UTAGE) continue;
           const [category, categoryShort] = CATEGORIES[song.catcode] || [
@@ -1323,14 +1344,14 @@
           const showKana = kana && kana !== plain ? kana : '';
           for (const [prefix, type, cnType] of CHART_TYPES) {
             if (!(prefix + 'mas' in song)) continue;
-            const c = cn.get(key(song.title) + '\t' + cnType);
+            const inner = internal(song, prefix, type, cnType);
             const levels = {},
               values = {},
               ds = {};
             DIFFS.forEach(([d, , suffix], i) => {
               levels[d] = song[prefix + suffix] || '';
               values[d] = levelValue(levels[d]);
-              ds[d] = levels[d] && c && c.level[i] === levels[d] ? c.ds[i] : values[d] >= 15 ? 15 : null;
+              ds[d] = inner[i];
             });
             ROWS.push({
               id: [song.title, song.artist, type].join('\t'),
@@ -1344,7 +1365,7 @@
               category,
               categoryShort,
               kana: showKana,
-              cn: !!c,
+              cn: onCn.has(key(song.title) + '\t' + cnType),
               search: key(song.title + ' ' + song.artist + ' ' + kana),
               romaji: romajiKeys(kana, song.artist),
             });
