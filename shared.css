@@ -14,7 +14,11 @@
   --expert: #e0354b;
   --master: #9a40d3;
   --remaster: #a974e0;
-  --radius: 12px;
+  /* Corner radii are multiplied by --sq. Where squircle corners are supported, they need a
+     1.84x larger radius to look the same size as a circle's: both then cut as far into the
+     corner along its diagonal (1 - 2^-1/4 against 1 - 1/sqrt 2 of the radius). */
+  --sq: 1;
+  --radius: calc(12px * var(--sq));
   /* Level text: a darker shade on light backgrounds */
   --mix-to: black;
   --mix-amount: 78%;
@@ -54,6 +58,7 @@ body {
   line-height: 1.35;
   padding: 0 0.35rem;
   border-radius: 999px;
+  corner-shape: round;
   letter-spacing: 0.02em;
   vertical-align: 0.15em;
 }
@@ -71,7 +76,7 @@ body {
   display: inline-block;
   width: 100%;
   padding: 0.3rem 0;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--sq));
   font-size: 1rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -141,5 +146,18 @@ h1 span {
   }
   h1 {
     font-size: 1.2rem;
+  }
+}
+
+/* Squircle corners (smoother than circular ones) where the browser has them; circles and
+   pills set corner-shape: round. Elsewhere corners stay circular at their usual size. */
+@supports (corner-shape: squircle) {
+  :root {
+    --sq: 1.84;
+  }
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
   }
 }

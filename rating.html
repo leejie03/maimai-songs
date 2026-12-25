@@ -38,7 +38,7 @@
         color: var(--text);
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
       }
       #search {
         width: 100%;
@@ -55,7 +55,7 @@
         flex: none;
         width: 44px;
         height: 44px;
-        border-radius: 6px;
+        border-radius: calc(6px * var(--sq));
         object-fit: cover;
         background: var(--line);
       }
@@ -186,6 +186,7 @@
         padding: 0;
         border: 0;
         border-radius: 50%;
+        corner-shape: round;
         background: none;
         color: var(--muted);
         font-size: 1rem;

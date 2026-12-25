@@ -71,6 +71,7 @@
         width: 0.7rem;
         height: 0.7rem;
         border-radius: 50%;
+        corner-shape: round;
         flex: none;
       }
       /* The label never changes the button's width: hidden copies of the widest labels share
@@ -109,7 +110,7 @@
         height: 36px;
         padding: 0 0.3rem 0 0.6rem;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
         background: var(--card);
         font-variant-numeric: tabular-nums;
       }
@@ -120,6 +121,7 @@
         width: 0.7rem;
         height: 0.7rem;
         border-radius: 50%;
+        corner-shape: round;
         flex: none;
         margin-right: 0.3rem;
       }
@@ -143,7 +145,7 @@
         height: 30px;
         padding: 0;
         border: 0;
-        border-radius: 6px;
+        border-radius: calc(6px * var(--sq));
         background: none;
         color: var(--text);
         font: inherit;
@@ -219,7 +221,7 @@
         inset: 50% 0 auto;
         height: var(--opt);
         translate: 0 -50%;
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
         background: color-mix(in srgb, var(--accent) 14%, transparent);
         pointer-events: none;
       }
@@ -239,7 +241,7 @@
         scrollbar-width: none;
         border: 0;
         background: none;
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
         mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
       }
       .wheel::-webkit-scrollbar {
@@ -293,7 +295,7 @@
         color: var(--text);
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
       }
       input[type='search'] {
         flex: 1;
@@ -321,7 +323,7 @@
         height: 36px;
         padding: 0 0.7rem;
         border: 1px solid var(--line);
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
         background: var(--card);
         color: var(--muted);
         font-weight: 600;
@@ -413,7 +415,7 @@
         width: 30px;
         height: 26px;
         margin: 0 auto;
-        border-radius: 8px;
+        border-radius: calc(8px * var(--sq));
         color: var(--muted);
         opacity: 0.7;
       }
@@ -578,6 +580,7 @@
         width: 9px;
         height: 9px;
         border-radius: 50%;
+        corner-shape: round;
         background: var(--r1);
         box-shadow: 0 0 0 2px var(--dot-cut);
         pointer-events: none;
@@ -616,7 +619,7 @@
         flex: none;
         width: 44px;
         height: 44px;
-        border-radius: 6px;
+        border-radius: calc(6px * var(--sq));
         overflow: hidden;
         background: var(--line);
         margin-right: 0.2rem;
@@ -634,6 +637,7 @@
         padding: 0;
         border: 0;
         border-radius: 50%;
+        corner-shape: round;
         background: none;
         color: var(--muted);
         font-size: 1.15rem;
